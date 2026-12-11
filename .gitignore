@@ -5,3 +5,12 @@ __pycache__/
 .venv/
 dist/
 data/cache/
+dist-e2e/
+test-results/
+playwright-report/
+!.env.example
+data/me/
+*.parquet
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
