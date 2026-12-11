@@ -179,7 +179,7 @@ textarea{width:100%;min-height:88px;padding:10px 12px;resize:vertical}
   </div>
   <div class="bar">
    <nav class="tabs" aria-label="Views"><a href="#ranking" id="t-ranking">Ranking</a><a href="#films" id="t-films">Films</a><a href="#stats" id="t-stats">Stats</a><a href="#discover" id="t-discover">Discover</a></nav>
-   <div class="acts"><span class="save" id="save" aria-live="polite">Loading your list…</span><span class="save" id="pstat" hidden></span><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="copy">Copy my ranking</button><button class="btn" id="pRefresh">Refresh posters</button><div class="seg" role="group" aria-label="Poster style"><span>Posters:</span><button id="pmReal" aria-pressed="true">Real</button><button id="pmDrawn" aria-pressed="false">Drawn</button></div></div>
+   <div class="acts"><span class="save" id="save" aria-live="polite">Loading your list…</span><span class="save" id="pstat" hidden></span><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="copy">Copy my ranking</button><button class="btn" id="exportBtn" title="Download all Reel Rank data as reelrank-export.json">Export JSON</button><button class="btn" id="pRefresh">Refresh posters</button><div class="seg" role="group" aria-label="Poster style"><span>Posters:</span><button id="pmReal" aria-pressed="true">Real</button><button id="pmDrawn" aria-pressed="false">Drawn</button></div></div>
   </div>
  </div>
 </header>
@@ -1124,7 +1124,25 @@ $('copy').onclick = async () => {
 let toastT = 0;
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600); }
 
-window.__rr = {get P() { return P; }, H};
+/* ---------- export: every reelrank-* localStorage value (except the TMDB key) as one versioned JSON file ---------- */
+function exportData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith('reelrank-') || k === 'reelrank-tmdb-key') continue;
+    const raw = localStorage.getItem(k);
+    try { data[k] = JSON.parse(raw); } catch (e) { data[k] = raw; }
+  }
+  data['reelrank-v1'] = JSON.parse(JSON.stringify(P));   // the live state, even if it came from account storage
+  return {format: 'reelrank-export', version: 1, app: 'reel-rank-v1', exportedAt: new Date().toISOString(), data};
+}
+$('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(exportData(), null, 1)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'reelrank-export.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Exported reelrank-export.json');
+};
+window.__rr = {get P() { return P; }, H, exportData};
 route();
 boot();
 queueAllPosters();
