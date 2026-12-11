@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Rank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby tool with a night-at-the-pictures mood
+   IDEA a cinema's lobby wall: a velvet ground, a wall of printed posters, a programme with your ranking in order
+   PICTURE the poster wall and the head-to-head duel of two posters; every poster is drawn from the film's title
+   COLOUR velvet red ground, cream ink, gold for stars, rose for likes, screen-white cards for the duel
+   TYPE Bebas Neue display + DM Sans text
+   LAYOUT laptop: title row with figures, tabs, then ranking list beside a sticky duel panel; phone: title, duel, list */
+:root{color-scheme:dark;--bg:#24080e;--bg2:#330c15;--panel:#3f111b;--line:#5a2130;--ink:#f6ecdd;--muted:#d4bfb0;--gold:#ffc94a;--rose:#ff7d9c;--mint:#8fe3c8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:400;font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.01em;line-height:1}
+h1{font-size:clamp(44px,6vw,68px)}
+h2{font-size:clamp(28px,3vw,36px)}
+h3{font-size:24px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--bg2);border-bottom:1px solid var(--line);padding-top:clamp(20px,3vw,36px)}
+.hrow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px}
+.figs{display:flex;flex-wrap:wrap;gap:6px 26px}
+.figs div{display:flex;flex-direction:column}
+.figs b{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}
+.tabs{display:flex;gap:4px}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px 10px 0 0;color:var(--muted);text-decoration:none;font-weight:700}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:8px}
+.save{font-size:13px;color:var(--muted)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--gold);color:#2a0a10;border-color:var(--gold)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+main{padding-block:clamp(20px,3vw,36px) 56px}
+.view[hidden]{display:none}
+.rankgrid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
+.duel{position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.duel p.q{font-size:15px;color:var(--muted);margin:4px 0 14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pick{padding:0;border:0;background:none;cursor:pointer;text-align:left;border-radius:10px}
+.pick .poster{transition:transform .15s ease}
+.pick:hover .poster{transform:translateY(-3px)}
+.pick .cap{font-weight:700;margin-top:6px;font-size:15px;line-height:1.25}
+.pick .cap span{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.solo{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.prog{height:6px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold)}
+.list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.item{display:grid;grid-template-columns:28px 44px 48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px 6px 4px}
+.item.drag{opacity:.85;border-color:var(--gold);box-shadow:0 8px 24px #0008}
+.grip{width:28px;height:44px;border:0;background:none;cursor:grab;touch-action:none;color:var(--muted);font-size:18px;line-height:1}
+.num{font-family:"Bebas Neue",Impact,sans-serif;font-size:30px;text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
+.item .mini{width:48px}
+.ttl{cursor:pointer}
+.ttl b{display:block;line-height:1.25}
+.ttl span{font-size:13px;color:var(--muted)}
+.ia{display:flex;gap:2px;align-items:center}
+.ib{width:36px;height:44px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:8px;font-size:16px}
+.ib:hover{color:var(--ink);background:var(--bg2)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted);margin-top:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:18px}
+.tools label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.tools input,.tools select,.form input,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 12px}
+.tools input{width:min(260px,100%)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px}
+.card{display:flex;flex-direction:column;gap:6px}
+.card>button{padding:0;border:0;background:none;cursor:pointer;border-radius:8px;position:relative}
+.badge{position:absolute;top:6px;left:6px;background:var(--gold);color:#2a0a10;font-family:"Bebas Neue",Impact,sans-serif;font-size:20px;line-height:1;padding:3px 7px 1px;border-radius:6px}
+.card .meta{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:22px}
+.poster{position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;box-shadow:0 6px 16px #0007}
+.poster svg{position:absolute;inset:0;width:100%;height:100%}
+.poster .pt{position:absolute;left:8%;right:8%;bottom:7%;font-family:"Bebas Neue",Impact,sans-serif;line-height:.92;text-transform:uppercase;overflow-wrap:anywhere}
+.poster .py{position:absolute;left:8%;top:6%;font-size:11px;font-weight:700;letter-spacing:.04em;opacity:.85}
+.poster .pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.lnk{border:0;background:none;padding:0;min-height:32px;display:inline-flex;align-items:center;color:var(--mint);text-decoration:underline;cursor:pointer;font-size:14px}
+.pfix{display:flex;flex-direction:column;align-items:flex-start;margin-top:6px}
+.plot{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.picker{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px;margin-top:12px}
+.pickgrid button{padding:0;border:0;background:none;cursor:pointer;text-align:left;border-radius:8px}
+.pickgrid .poster{background:var(--panel)}
+.pickgrid button:hover .poster{outline:2px solid var(--gold)}
+.pickgrid small{display:block;font-size:12px;color:var(--muted);line-height:1.3;margin-top:4px;overflow-wrap:anywhere}
+.pickgrid small b{display:block;color:var(--ink)}
+.seg{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg span{font-size:13px;color:var(--muted);padding:0 8px 0 12px}
+.seg button{min-height:42px;padding:0 12px;border:0;background:none;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink)}
+.srch{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);margin-top:14px}
+.srch input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 12px}
+.amsg{margin-top:10px}
+.results{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.res{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.res b{display:block;line-height:1.25}
+.res .dim{display:block}
+.on{font-size:13px;color:var(--mint);white-space:nowrap}
+.form[hidden]{display:none}
+.seg[hidden]{display:none}
+.form select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 12px}
+.ra{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+.cact{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qs{display:inline-flex;align-items:center}
+.qs button{border:0;background:none;padding:0 2px;min-height:32px;font-size:20px;line-height:1;color:var(--line);cursor:pointer}
+.qs button.on{color:var(--gold)}
+.qs button.half{color:var(--gold);opacity:.55}
+.why{display:block;color:var(--mint);font-size:12px;margin-top:2px}
+.nx{width:32px;height:32px;margin-left:auto}
+.foot{padding-block:8px 40px;font-size:12px;color:var(--muted)}
+.foot a{color:var(--mint)}
+#dNote{padding:14px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.chip span{opacity:.7;font-weight:400}
+.chip[aria-pressed=true]{background:var(--gold);color:#2a0a10;border-color:var(--gold)}
+.tools .chk{flex-direction:row;align-items:center;gap:8px;min-height:44px;font-size:14px}
+.tools .chk input{width:18px;height:18px;min-height:0;padding:0}
+.card .cap2{font-size:13px;line-height:1.3}
+.card .cap2 span{color:var(--muted)}
+.addb{min-height:36px;padding:0 12px;font-size:14px}
+.stars{display:inline-flex;color:var(--gold);font-size:14px;letter-spacing:1px;white-space:nowrap}
+.heart{color:var(--rose)}
+.dim{color:var(--muted);font-size:13px}
+.statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.sbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.hist{display:flex;align-items:flex-end;gap:4px;height:150px;margin-top:14px}
+.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.hist i{display:block;width:100%;background:var(--gold);border-radius:3px 3px 0 0;min-height:2px}
+.hist small{font-size:12px;color:var(--muted)}
+.hx{display:flex;justify-content:space-between;color:var(--gold);font-size:13px;margin-top:4px}
+.hrow2{display:grid;grid-template-columns:64px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.hrow2 .t{height:10px;background:var(--line);border-radius:3px;overflow:hidden}
+.hrow2 .t i{display:block;height:100%;background:var(--mint)}
+.hrow2 .v{text-align:right;font-variant-numeric:tabular-nums}
+.top5{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}
+.top5 li{display:flex;justify-content:space-between;gap:8px}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:16px;width:min(720px,100%);max-height:calc(100% - 32px);overflow:auto;padding:20px}
+.dgrid{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px}
+.dgrid .sub{color:var(--muted);margin:6px 0 14px}
+.rate{display:inline-flex;gap:2px;cursor:pointer;touch-action:manipulation}
+.rate svg{width:36px;height:36px}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tog button[aria-pressed=true]{border-color:var(--rose);color:var(--rose)}
+.tog button.w[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+textarea{width:100%;min-height:88px;padding:10px 12px;resize:vertical}
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.form .full{grid-column:1/-1}
+.x{float:right;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font-size:18px}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#2a0a10;padding:10px 16px;border-radius:10px;font-weight:600;z-index:20;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+@media(max-width:900px){.rankgrid{grid-template-columns:minmax(0,1fr)}.duel{position:static;order:-1}.statgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.wall{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}.item{grid-template-columns:24px 34px 40px minmax(0,1fr) auto;gap:6px}.item .mini{width:40px}.num{font-size:24px}.ib{width:32px}.dgrid{grid-template-columns:110px minmax(0,1fr)}.form{grid-template-columns:minmax(0,1fr)}.tabs a{padding:0 12px}.figs b{font-size:28px}}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.chip{flex:none}.res{grid-template-columns:44px minmax(0,1fr)}.res .ra{grid-column:1/-1;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.pick .poster{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="hrow">
+   <h1>Reel Rank</h1>
+   <div class="figs" id="figs"></div>
+  </div>
+  <div class="bar">
+   <nav class="tabs" aria-label="Views"><a href="#ranking" id="t-ranking">Ranking</a><a href="#films" id="t-films">Films</a><a href="#stats" id="t-stats">Stats</a><a href="#discover" id="t-discover">Discover</a></nav>
+   <div class="acts"><span class="save" id="save" aria-live="polite">Loading your list…</span><span class="save" id="pstat" hidden></span><button class="btn" id="undo" disabled>Undo</button><button class="btn" id="copy">Copy my ranking</button><button class="btn" id="pRefresh">Refresh posters</button><div class="seg" role="group" aria-label="Poster style"><span>Posters:</span><button id="pmReal" aria-pressed="true">Real</button><button id="pmDrawn" aria-pressed="false">Drawn</button></div></div>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <section class="view" id="v-ranking">
+   <div class="rankgrid">
+    <div>
+     <h2>Your ranking</h2>
+     <div class="seg" id="rkKind" role="group" aria-label="Which ranking" hidden style="margin-top:10px"><button id="rkFilms" aria-pressed="true">Films</button><button id="rkTv" aria-pressed="false">TV shows</button></div>
+     <p class="dim">Drag the handle to reorder, or use the arrows. Click a title to rate it or write a note.</p>
+     <ol class="list" id="list"></ol>
+    </div>
+    <aside class="duel" id="duel" aria-live="polite"></aside>
+   </div>
+  </section>
+
+  <section class="view" id="v-films" hidden>
+   <div class="tools">
+    <label>Search<input id="q" type="search" placeholder="Title or director" autocomplete="off"></label>
+    <label>Type<select id="fKind"><option value="all">Films and TV</option><option value="movie">Films</option><option value="tv">TV shows</option></select></label>
+    <label>Show<select id="fShow"><option value="all">All films</option><option value="seen">Watched</option><option value="unseen">Not watched</option><option value="liked">Liked</option><option value="ranked">Ranked</option><option value="unranked">Not ranked yet</option></select></label>
+    <label>Decade<select id="fDec"></select></label>
+    <label>Sort by<select id="fSort"><option value="rank">My ranking</option><option value="rating">My rating</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option></select></label>
+    <button class="btn pri" id="addBtn">Add a film</button>
+   </div>
+   <div class="wall" id="wall"></div>
+  </section>
+
+  <section class="view" id="v-stats" hidden>
+   <div class="statgrid">
+    <div class="sbox"><h3>Ratings</h3><div class="hist" id="hist"></div><div class="hx"><span>½</span><span>★★★★★</span></div></div>
+    <div class="sbox"><h3>Watched by decade</h3><div id="decs"></div></div>
+    <div class="sbox"><h3>Your top five</h3><ol class="top5" id="top5"></ol></div>
+   </div>
+  </section>
+
+  <section class="view" id="v-discover" hidden>
+   <h2>Discover</h2>
+   <p class="dim" style="margin:4px 0 14px">Tap “Seen it” on what you've watched and give it stars. Seen titles come up in the ranking picks, and “For you” learns from your ranking.</p>
+   <div class="chips" id="chips" role="group" aria-label="Lists"></div>
+   <div class="tools" id="recTools" hidden>
+    <label>Show<select id="rKind"><option value="all">Films and TV</option><option value="movie">Films</option><option value="tv">TV shows</option></select></label>
+    <label>Released<select id="rFrom"><option value="0">Any year</option><option value="2000">2000 or later</option><option value="2010" selected>2010 or later</option><option value="2020">2020 or later</option></select></label>
+   </div>
+   <div class="tools">
+    <label class="chk"><input type="checkbox" id="dHide"> Hide films already on my list</label>
+    <button class="btn pri" id="dAll">Add all not yet on my list</button>
+    <span class="dim" id="dCount" style="align-self:center"></span>
+   </div>
+   <p class="dim" id="dWait" hidden style="margin:-6px 0 14px"></p>
+   <p class="empty" id="dNote" hidden style="margin:0 0 14px"></p>
+   <div class="wall" id="dWall"></div>
+  </section>
+ </div>
+</main>
+<footer class="band foot"><div class="wrap">Film and TV data and posters from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</div></footer>
+
+<div class="modal" id="detail" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="dSheet"></div></div>
+<div class="modal" id="adder" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <button class="x" data-close aria-label="Close">✕</button>
+  <h2 id="aTitle">Add a film or show</h2>
+  <label class="srch">Search films and TV<input id="aQ" type="search" placeholder="Title, e.g. Sholay or Panchayat" autocomplete="off" enterkeyhint="go"></label>
+  <p class="dim amsg" id="aMsg" aria-live="polite">Type a title. Press Enter to add the top result.</p>
+  <div class="results" id="aRes"></div>
+  <p class="note"><button class="lnk" id="aManual" type="button">Can't find it? Add manually</button></p>
+  <form class="form" id="addForm" style="margin-top:14px" hidden>
+   <label class="full">Title<input id="aT" required maxlength="120"></label>
+   <label>Director<input id="aD" maxlength="80"></label>
+   <label>Type<select id="aK"><option value="movie">Film</option><option value="tv">TV series</option></select></label>
+   <label>Year<input id="aY" type="number" min="1888" max="2035" inputmode="numeric"></label>
+   <div class="full"><button class="btn pri" type="submit">Add to my films</button></div>
+  </form>
+ </div>
+</div>
+<div class="modal" id="copier" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <button class="x" data-close aria-label="Close">✕</button>
+  <h2 id="cTitle">Your ranking as text</h2>
+  <p class="dim" style="margin:6px 0 12px">Select all and copy it.</p>
+  <textarea id="cText" readonly style="min-height:260px"></textarea>
+ </div>
+</div>
+<div class="modal" id="confirmer" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfTitle" style="width:min(460px,100%)">
+  <h2 id="cfTitle">Add these films?</h2>
+  <p id="cfText" style="margin:10px 0 4px"></p>
+  <div class="row2"><button class="btn pri" id="cfYes">Add them</button><button class="btn" data-close>Cancel</button></div>
+ </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const FILMS = [
+["The Godfather",1972,"Francis Ford Coppola"],["The Godfather Part II",1974,"Francis Ford Coppola"],["The Shawshank Redemption",1994,"Frank Darabont"],["Pulp Fiction",1994,"Quentin Tarantino"],["The Dark Knight",2008,"Christopher Nolan"],["Schindler's List",1993,"Steven Spielberg"],["12 Angry Men",1957,"Sidney Lumet"],["The Lord of the Rings: The Fellowship of the Ring",2001,"Peter Jackson"],["The Lord of the Rings: The Return of the King",2003,"Peter Jackson"],["Fight Club",1999,"David Fincher"],
+["Forrest Gump",1994,"Robert Zemeckis"],["Inception",2010,"Christopher Nolan"],["The Matrix",1999,"The Wachowskis"],["Goodfellas",1990,"Martin Scorsese"],["Seven Samurai",1954,"Akira Kurosawa"],["Spirited Away",2001,"Hayao Miyazaki"],["Parasite",2019,"Bong Joon Ho"],["Interstellar",2014,"Christopher Nolan"],["The Silence of the Lambs",1991,"Jonathan Demme"],["Saving Private Ryan",1998,"Steven Spielberg"],
+["Casablanca",1942,"Michael Curtiz"],["Psycho",1960,"Alfred Hitchcock"],["Rear Window",1954,"Alfred Hitchcock"],["Vertigo",1958,"Alfred Hitchcock"],["North by Northwest",1959,"Alfred Hitchcock"],["Citizen Kane",1941,"Orson Welles"],["2001: A Space Odyssey",1968,"Stanley Kubrick"],["The Shining",1980,"Stanley Kubrick"],["Dr. Strangelove",1964,"Stanley Kubrick"],["A Clockwork Orange",1971,"Stanley Kubrick"],
+["Apocalypse Now",1979,"Francis Ford Coppola"],["Taxi Driver",1976,"Martin Scorsese"],["Raging Bull",1980,"Martin Scorsese"],["The Departed",2006,"Martin Scorsese"],["Star Wars",1977,"George Lucas"],["The Empire Strikes Back",1980,"Irvin Kershner"],["Raiders of the Lost Ark",1981,"Steven Spielberg"],["Jaws",1975,"Steven Spielberg"],["E.T. the Extra-Terrestrial",1982,"Steven Spielberg"],["Jurassic Park",1993,"Steven Spielberg"],
+["Back to the Future",1985,"Robert Zemeckis"],["Alien",1979,"Ridley Scott"],["Aliens",1986,"James Cameron"],["Terminator 2: Judgment Day",1991,"James Cameron"],["Titanic",1997,"James Cameron"],["Blade Runner",1982,"Ridley Scott"],["Gladiator",2000,"Ridley Scott"],["The Good, the Bad and the Ugly",1966,"Sergio Leone"],["Once Upon a Time in the West",1968,"Sergio Leone"],["Lawrence of Arabia",1962,"David Lean"],
+["Singin' in the Rain",1952,"Stanley Donen, Gene Kelly"],["Sunset Boulevard",1950,"Billy Wilder"],["Some Like It Hot",1959,"Billy Wilder"],["The Apartment",1960,"Billy Wilder"],["It's a Wonderful Life",1946,"Frank Capra"],["Chinatown",1974,"Roman Polanski"],["One Flew Over the Cuckoo's Nest",1975,"Miloš Forman"],["Amadeus",1984,"Miloš Forman"],["The Usual Suspects",1995,"Bryan Singer"],["Se7en",1995,"David Fincher"],
+["The Social Network",2010,"David Fincher"],["Memento",2000,"Christopher Nolan"],["The Prestige",2006,"Christopher Nolan"],["Oppenheimer",2023,"Christopher Nolan"],["No Country for Old Men",2007,"Joel & Ethan Coen"],["Fargo",1996,"Joel Coen"],["The Big Lebowski",1998,"Joel Coen"],["There Will Be Blood",2007,"Paul Thomas Anderson"],["Reservoir Dogs",1992,"Quentin Tarantino"],["Kill Bill: Vol. 1",2003,"Quentin Tarantino"],
+["Inglourious Basterds",2009,"Quentin Tarantino"],["Django Unchained",2012,"Quentin Tarantino"],["Eternal Sunshine of the Spotless Mind",2004,"Michel Gondry"],["Amélie",2001,"Jean-Pierre Jeunet"],["Pan's Labyrinth",2006,"Guillermo del Toro"],["City of God",2002,"Fernando Meirelles"],["Oldboy",2003,"Park Chan-wook"],["Princess Mononoke",1997,"Hayao Miyazaki"],["My Neighbor Totoro",1988,"Hayao Miyazaki"],["Rashomon",1950,"Akira Kurosawa"],
+["Tokyo Story",1953,"Yasujirō Ozu"],["Bicycle Thieves",1948,"Vittorio De Sica"],["8½",1963,"Federico Fellini"],["La Dolce Vita",1960,"Federico Fellini"],["The 400 Blows",1959,"François Truffaut"],["Breathless",1960,"Jean-Luc Godard"],["Persona",1966,"Ingmar Bergman"],["The Seventh Seal",1957,"Ingmar Bergman"],["In the Mood for Love",2000,"Wong Kar-wai"],["Pather Panchali",1955,"Satyajit Ray"],
+["Sholay",1975,"Ramesh Sippy"],["Dilwale Dulhania Le Jayenge",1995,"Aditya Chopra"],["Lagaan",2001,"Ashutosh Gowariker"],["3 Idiots",2009,"Rajkumar Hirani"],["Gangs of Wasseypur",2012,"Anurag Kashyap"],["Mad Max: Fury Road",2015,"George Miller"],["Whiplash",2014,"Damien Chazelle"],["La La Land",2016,"Damien Chazelle"],["Get Out",2017,"Jordan Peele"],["Everything Everywhere All at Once",2022,"Daniel Kwan, Daniel Scheinert"],
+["Spider-Man: Into the Spider-Verse",2018,"Bob Persichetti, Peter Ramsey, Rodney Rothman"],["Toy Story",1995,"John Lasseter"],["WALL·E",2008,"Andrew Stanton"],["The Lion King",1994,"Roger Allers, Rob Minkoff"],["Up",2009,"Pete Docter"],["Joker",2019,"Todd Phillips"],["Moonlight",2016,"Barry Jenkins"],["The Grand Budapest Hotel",2014,"Wes Anderson"],["Her",2013,"Spike Jonze"],["Drive",2011,"Nicolas Winding Refn"],
+["Arrival",2016,"Denis Villeneuve"],["Blade Runner 2049",2017,"Denis Villeneuve"],["Dune: Part Two",2024,"Denis Villeneuve"],["Heat",1995,"Michael Mann"],["The Truman Show",1998,"Peter Weir"],["Good Will Hunting",1997,"Gus Van Sant"],["Monty Python and the Holy Grail",1975,"Terry Gilliam, Terry Jones"],["The Sound of Music",1965,"Robert Wise"],["Annie Hall",1977,"Woody Allen"],["Sunrise",1927,"F. W. Murnau"]
+];
+const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+const BASE = FILMS.map(([t, y, d]) => ({id: slug(t) + '-' + y, t, y, d}));
+
+/* ---------- Discover collections: [title, release year, director], same format as FILMS ---------- */
+const COLLECTIONS = [
+{name: "Best Picture winners", films: [
+["Wings",1927,"William A. Wellman"],["The Broadway Melody",1929,"Harry Beaumont"],["All Quiet on the Western Front",1930,"Lewis Milestone"],["Cimarron",1931,"Wesley Ruggles"],["Grand Hotel",1932,"Edmund Goulding"],
+["Cavalcade",1933,"Frank Lloyd"],["It Happened One Night",1934,"Frank Capra"],["Mutiny on the Bounty",1935,"Frank Lloyd"],["The Great Ziegfeld",1936,"Robert Z. Leonard"],["The Life of Emile Zola",1937,"William Dieterle"],
+["You Can't Take It with You",1938,"Frank Capra"],["Gone with the Wind",1939,"Victor Fleming"],["Rebecca",1940,"Alfred Hitchcock"],["How Green Was My Valley",1941,"John Ford"],["Mrs. Miniver",1942,"William Wyler"],
+["Casablanca",1942,"Michael Curtiz"],["Going My Way",1944,"Leo McCarey"],["The Lost Weekend",1945,"Billy Wilder"],["The Best Years of Our Lives",1946,"William Wyler"],["Gentleman's Agreement",1947,"Elia Kazan"],
+["Hamlet",1948,"Laurence Olivier"],["All the King's Men",1949,"Robert Rossen"],["All About Eve",1950,"Joseph L. Mankiewicz"],["An American in Paris",1951,"Vincente Minnelli"],["The Greatest Show on Earth",1952,"Cecil B. DeMille"],
+["From Here to Eternity",1953,"Fred Zinnemann"],["On the Waterfront",1954,"Elia Kazan"],["Marty",1955,"Delbert Mann"],["Around the World in 80 Days",1956,"Michael Anderson"],["The Bridge on the River Kwai",1957,"David Lean"],
+["Gigi",1958,"Vincente Minnelli"],["Ben-Hur",1959,"William Wyler"],["The Apartment",1960,"Billy Wilder"],["West Side Story",1961,"Robert Wise, Jerome Robbins"],["Lawrence of Arabia",1962,"David Lean"],
+["Tom Jones",1963,"Tony Richardson"],["My Fair Lady",1964,"George Cukor"],["The Sound of Music",1965,"Robert Wise"],["A Man for All Seasons",1966,"Fred Zinnemann"],["In the Heat of the Night",1967,"Norman Jewison"],
+["Oliver!",1968,"Carol Reed"],["Midnight Cowboy",1969,"John Schlesinger"],["Patton",1970,"Franklin J. Schaffner"],["The French Connection",1971,"William Friedkin"],["The Godfather",1972,"Francis Ford Coppola"],
+["The Sting",1973,"George Roy Hill"],["The Godfather Part II",1974,"Francis Ford Coppola"],["One Flew Over the Cuckoo's Nest",1975,"Miloš Forman"],["Rocky",1976,"John G. Avildsen"],["Annie Hall",1977,"Woody Allen"],
+["The Deer Hunter",1978,"Michael Cimino"],["Kramer vs. Kramer",1979,"Robert Benton"],["Ordinary People",1980,"Robert Redford"],["Chariots of Fire",1981,"Hugh Hudson"],["Gandhi",1982,"Richard Attenborough"],
+["Terms of Endearment",1983,"James L. Brooks"],["Amadeus",1984,"Miloš Forman"],["Out of Africa",1985,"Sydney Pollack"],["Platoon",1986,"Oliver Stone"],["The Last Emperor",1987,"Bernardo Bertolucci"],
+["Rain Man",1988,"Barry Levinson"],["Driving Miss Daisy",1989,"Bruce Beresford"],["Dances with Wolves",1990,"Kevin Costner"],["The Silence of the Lambs",1991,"Jonathan Demme"],["Unforgiven",1992,"Clint Eastwood"],
+["Schindler's List",1993,"Steven Spielberg"],["Forrest Gump",1994,"Robert Zemeckis"],["Braveheart",1995,"Mel Gibson"],["The English Patient",1996,"Anthony Minghella"],["Titanic",1997,"James Cameron"],
+["Shakespeare in Love",1998,"John Madden"],["American Beauty",1999,"Sam Mendes"],["Gladiator",2000,"Ridley Scott"],["A Beautiful Mind",2001,"Ron Howard"],["Chicago",2002,"Rob Marshall"],
+["The Lord of the Rings: The Return of the King",2003,"Peter Jackson"],["Million Dollar Baby",2004,"Clint Eastwood"],["Crash",2004,"Paul Haggis"],["The Departed",2006,"Martin Scorsese"],["No Country for Old Men",2007,"Joel & Ethan Coen"],
+["Slumdog Millionaire",2008,"Danny Boyle"],["The Hurt Locker",2008,"Kathryn Bigelow"],["The King's Speech",2010,"Tom Hooper"],["The Artist",2011,"Michel Hazanavicius"],["Argo",2012,"Ben Affleck"],
+["12 Years a Slave",2013,"Steve McQueen"],["Birdman",2014,"Alejandro G. Iñárritu"],["Spotlight",2015,"Tom McCarthy"],["Moonlight",2016,"Barry Jenkins"],["The Shape of Water",2017,"Guillermo del Toro"],
+["Green Book",2018,"Peter Farrelly"],["Parasite",2019,"Bong Joon Ho"],["Nomadland",2020,"Chloé Zhao"],["CODA",2021,"Sian Heder"],["Everything Everywhere All at Once",2022,"Daniel Kwan, Daniel Scheinert"],
+["Oppenheimer",2023,"Christopher Nolan"],["Anora",2024,"Sean Baker"]]},
+{name: "Indian cinema essentials", films: [
+["Pather Panchali",1955,"Satyajit Ray"],["Aparajito",1956,"Satyajit Ray"],["Jalsaghar",1958,"Satyajit Ray"],["Apur Sansar",1959,"Satyajit Ray"],["Meghe Dhaka Tara",1960,"Ritwik Ghatak"],["Charulata",1964,"Satyajit Ray"],["Nayak",1966,"Satyajit Ray"],
+["Mother India",1957,"Mehboob Khan"],["Pyaasa",1957,"Guru Dutt"],["Mayabazar",1957,"K. V. Reddy"],["Kaagaz Ke Phool",1959,"Guru Dutt"],["Mughal-e-Azam",1960,"K. Asif"],["Chemmeen",1965,"Ramu Kariat"],["Guide",1965,"Vijay Anand"],
+["Samskara",1970,"Pattabhirama Reddy"],["Anand",1971,"Hrishikesh Mukherjee"],["Pakeezah",1972,"Kamal Amrohi"],["Deewaar",1975,"Yash Chopra"],["Sholay",1975,"Ramesh Sippy"],["Ghatashraddha",1977,"Girish Kasaravalli"],
+["Golmaal",1979,"Hrishikesh Mukherjee"],["Sankarabharanam",1980,"K. Viswanath"],["Elippathayam",1981,"Adoor Gopalakrishnan"],["Jaane Bhi Do Yaaro",1983,"Kundan Shah"],["Mouna Ragam",1986,"Mani Ratnam"],["Nayakan",1987,"Mani Ratnam"],
+["Mr. India",1987,"Shekhar Kapur"],["Kireedam",1989,"Sibi Malayil"],["Shiva",1989,"Ram Gopal Varma"],["Roja",1992,"Mani Ratnam"],["Manichitrathazhu",1993,"Fazil"],["Bombay",1995,"Mani Ratnam"],["Dilwale Dulhania Le Jayenge",1995,"Aditya Chopra"],
+["Satya",1998,"Ram Gopal Varma"],["Lagaan",2001,"Ashutosh Gowariker"],["Dil Chahta Hai",2001,"Farhan Akhtar"],["Kannathil Muthamittal",2002,"Mani Ratnam"],["Anbe Sivam",2003,"Sundar C."],["Swades",2004,"Ashutosh Gowariker"],
+["Rang De Basanti",2006,"Rakeysh Omprakash Mehra"],["Taare Zameen Par",2007,"Aamir Khan"],["Chak De! India",2007,"Shimit Amin"],["3 Idiots",2009,"Rajkumar Hirani"],["Aadukalam",2011,"Vetrimaaran"],["Eega",2012,"S. S. Rajamouli"],
+["Gangs of Wasseypur",2012,"Anurag Kashyap"],["The Lunchbox",2013,"Ritesh Batra"],["Drishyam",2013,"Jeethu Joseph"],["Lucia",2013,"Pawan Kumar"],["Baahubali: The Beginning",2015,"S. S. Rajamouli"],["Baahubali 2: The Conclusion",2017,"S. S. Rajamouli"],
+["Andhadhun",2018,"Sriram Raghavan"],["K.G.F: Chapter 1",2018,"Prashanth Neel"],["Super Deluxe",2019,"Thiagarajan Kumararaja"],["Asuran",2019,"Vetrimaaran"],["Kumbalangi Nights",2019,"Madhu C. Narayanan"],["Jai Bhim",2021,"T. J. Gnanavel"],
+["RRR",2022,"S. S. Rajamouli"],["Kantara",2022,"Rishab Shetty"],["12th Fail",2023,"Vidhu Vinod Chopra"],["Laapataa Ladies",2024,"Kiran Rao"],["Manjummel Boys",2024,"Chidambaram"]]},
+{name: "Modern favourites 2000–2025", films: [
+["Memento",2000,"Christopher Nolan"],["Gladiator",2000,"Ridley Scott"],["Crouching Tiger, Hidden Dragon",2000,"Ang Lee"],["Amélie",2001,"Jean-Pierre Jeunet"],["The Lord of the Rings: The Fellowship of the Ring",2001,"Peter Jackson"],
+["Spirited Away",2001,"Hayao Miyazaki"],["Shrek",2001,"Andrew Adamson, Vicky Jenson"],["Mulholland Drive",2001,"David Lynch"],["The Lord of the Rings: The Two Towers",2002,"Peter Jackson"],["City of God",2002,"Fernando Meirelles"],
+["Catch Me If You Can",2002,"Steven Spielberg"],["The Pianist",2002,"Roman Polanski"],["The Lord of the Rings: The Return of the King",2003,"Peter Jackson"],["Finding Nemo",2003,"Andrew Stanton"],["Kill Bill: Vol. 1",2003,"Quentin Tarantino"],
+["Oldboy",2003,"Park Chan-wook"],["Lost in Translation",2003,"Sofia Coppola"],["Eternal Sunshine of the Spotless Mind",2004,"Michel Gondry"],["The Incredibles",2004,"Brad Bird"],["Batman Begins",2005,"Christopher Nolan"],
+["Brokeback Mountain",2005,"Ang Lee"],["The Departed",2006,"Martin Scorsese"],["Pan's Labyrinth",2006,"Guillermo del Toro"],["The Prestige",2006,"Christopher Nolan"],["Children of Men",2006,"Alfonso Cuarón"],
+["No Country for Old Men",2007,"Joel & Ethan Coen"],["There Will Be Blood",2007,"Paul Thomas Anderson"],["Ratatouille",2007,"Brad Bird"],["Zodiac",2007,"David Fincher"],["The Dark Knight",2008,"Christopher Nolan"],
+["WALL·E",2008,"Andrew Stanton"],["Up",2009,"Pete Docter"],["Inglourious Basterds",2009,"Quentin Tarantino"],["Avatar",2009,"James Cameron"],["Inception",2010,"Christopher Nolan"],
+["The Social Network",2010,"David Fincher"],["Toy Story 3",2010,"Lee Unkrich"],["Black Swan",2010,"Darren Aronofsky"],["Drive",2011,"Nicolas Winding Refn"],["A Separation",2011,"Asghar Farhadi"],
+["Django Unchained",2012,"Quentin Tarantino"],["The Avengers",2012,"Joss Whedon"],["Her",2013,"Spike Jonze"],["Gravity",2013,"Alfonso Cuarón"],["The Wolf of Wall Street",2013,"Martin Scorsese"],
+["Interstellar",2014,"Christopher Nolan"],["Whiplash",2014,"Damien Chazelle"],["The Grand Budapest Hotel",2014,"Wes Anderson"],["Gone Girl",2014,"David Fincher"],["Mad Max: Fury Road",2015,"George Miller"],
+["Inside Out",2015,"Pete Docter"],["Arrival",2016,"Denis Villeneuve"],["La La Land",2016,"Damien Chazelle"],["Moonlight",2016,"Barry Jenkins"],["Your Name",2016,"Makoto Shinkai"],
+["Get Out",2017,"Jordan Peele"],["Coco",2017,"Lee Unkrich"],["Blade Runner 2049",2017,"Denis Villeneuve"],["Lady Bird",2017,"Greta Gerwig"],["Call Me by Your Name",2017,"Luca Guadagnino"],
+["Spider-Man: Into the Spider-Verse",2018,"Bob Persichetti, Peter Ramsey, Rodney Rothman"],["Roma",2018,"Alfonso Cuarón"],["Parasite",2019,"Bong Joon Ho"],["Knives Out",2019,"Rian Johnson"],["Joker",2019,"Todd Phillips"],
+["Portrait of a Lady on Fire",2019,"Céline Sciamma"],["Once Upon a Time in Hollywood",2019,"Quentin Tarantino"],["Soul",2020,"Pete Docter"],["Dune",2021,"Denis Villeneuve"],["Everything Everywhere All at Once",2022,"Daniel Kwan, Daniel Scheinert"],
+["Top Gun: Maverick",2022,"Joseph Kosinski"],["The Banshees of Inisherin",2022,"Martin McDonagh"],["Aftersun",2022,"Charlotte Wells"],["Oppenheimer",2023,"Christopher Nolan"],["Past Lives",2023,"Celine Song"],
+["Spider-Man: Across the Spider-Verse",2023,"Joaquim Dos Santos, Kemp Powers, Justin K. Thompson"],["Barbie",2023,"Greta Gerwig"],["Anatomy of a Fall",2023,"Justine Triet"],["Dune: Part Two",2024,"Denis Villeneuve"],["Anora",2024,"Sean Baker"],
+["The Substance",2024,"Coralie Fargeat"],["Sinners",2025,"Ryan Coogler"],["One Battle After Another",2025,"Paul Thomas Anderson"]]},
+{name: "World cinema", films: [
+["Bicycle Thieves",1948,"Vittorio De Sica"],["Rashomon",1950,"Akira Kurosawa"],["Ikiru",1952,"Akira Kurosawa"],["Tokyo Story",1953,"Yasujirō Ozu"],["Ugetsu",1953,"Kenji Mizoguchi"],
+["Seven Samurai",1954,"Akira Kurosawa"],["La Strada",1954,"Federico Fellini"],["Pather Panchali",1955,"Satyajit Ray"],["The Seventh Seal",1957,"Ingmar Bergman"],["Wild Strawberries",1957,"Ingmar Bergman"],
+["Nights of Cabiria",1957,"Federico Fellini"],["The 400 Blows",1959,"François Truffaut"],["Breathless",1960,"Jean-Luc Godard"],["La Dolce Vita",1960,"Federico Fellini"],["L'Avventura",1960,"Michelangelo Antonioni"],
+["Yojimbo",1961,"Akira Kurosawa"],["Jules and Jim",1962,"François Truffaut"],["Cléo from 5 to 7",1962,"Agnès Varda"],["8½",1963,"Federico Fellini"],["Contempt",1963,"Jean-Luc Godard"],
+["The Leopard",1963,"Luchino Visconti"],["The Umbrellas of Cherbourg",1964,"Jacques Demy"],["Woman in the Dunes",1964,"Hiroshi Teshigahara"],["The Battle of Algiers",1966,"Gillo Pontecorvo"],["Persona",1966,"Ingmar Bergman"],
+["Andrei Rublev",1966,"Andrei Tarkovsky"],["Le Samouraï",1967,"Jean-Pierre Melville"],["Solaris",1972,"Andrei Tarkovsky"],["Aguirre, the Wrath of God",1972,"Werner Herzog"],["The Discreet Charm of the Bourgeoisie",1972,"Luis Buñuel"],
+["Amarcord",1973,"Federico Fellini"],["The Spirit of the Beehive",1973,"Víctor Erice"],["Mirror",1975,"Andrei Tarkovsky"],["Jeanne Dielman, 23 quai du Commerce, 1080 Bruxelles",1975,"Chantal Akerman"],["Stalker",1979,"Andrei Tarkovsky"],
+["Das Boot",1981,"Wolfgang Petersen"],["Fanny and Alexander",1982,"Ingmar Bergman"],["Ran",1985,"Akira Kurosawa"],["Come and See",1985,"Elem Klimov"],["Wings of Desire",1987,"Wim Wenders"],
+["Cinema Paradiso",1988,"Giuseppe Tornatore"],["Raise the Red Lantern",1991,"Zhang Yimou"],["Farewell My Concubine",1993,"Chen Kaige"],["Three Colours: Red",1994,"Krzysztof Kieślowski"],["Chungking Express",1994,"Wong Kar-wai"],
+["La Haine",1995,"Mathieu Kassovitz"],["Life Is Beautiful",1997,"Roberto Benigni"],["Taste of Cherry",1997,"Abbas Kiarostami"],["Central Station",1998,"Walter Salles"],["Run Lola Run",1998,"Tom Tykwer"],
+["All About My Mother",1999,"Pedro Almodóvar"],["In the Mood for Love",2000,"Wong Kar-wai"],["Yi Yi",2000,"Edward Yang"],["Crouching Tiger, Hidden Dragon",2000,"Ang Lee"],["Amélie",2001,"Jean-Pierre Jeunet"],
+["City of God",2002,"Fernando Meirelles"],["Oldboy",2003,"Park Chan-wook"],["The Lives of Others",2006,"Florian Henckel von Donnersmarck"],["Pan's Labyrinth",2006,"Guillermo del Toro"],["A Separation",2011,"Asghar Farhadi"],
+["Parasite",2019,"Bong Joon Ho"]]},
+{name: "Animation", films: [
+["Snow White and the Seven Dwarfs",1937,"David Hand"],["Pinocchio",1940,"Ben Sharpsteen, Hamilton Luske"],["Cinderella",1950,"Clyde Geronimi, Hamilton Luske, Wilfred Jackson"],["Sleeping Beauty",1959,"Clyde Geronimi"],["The Jungle Book",1967,"Wolfgang Reitherman"],
+["Watership Down",1978,"Martin Rosen"],["Akira",1988,"Katsuhiro Otomo"],["My Neighbor Totoro",1988,"Hayao Miyazaki"],["Grave of the Fireflies",1988,"Isao Takahata"],["Kiki's Delivery Service",1989,"Hayao Miyazaki"],
+["The Little Mermaid",1989,"Ron Clements, John Musker"],["Beauty and the Beast",1991,"Gary Trousdale, Kirk Wise"],["Aladdin",1992,"Ron Clements, John Musker"],["The Nightmare Before Christmas",1993,"Henry Selick"],["The Lion King",1994,"Roger Allers, Rob Minkoff"],
+["Toy Story",1995,"John Lasseter"],["Ghost in the Shell",1995,"Mamoru Oshii"],["Princess Mononoke",1997,"Hayao Miyazaki"],["Perfect Blue",1997,"Satoshi Kon"],["The Iron Giant",1999,"Brad Bird"],
+["Chicken Run",2000,"Peter Lord, Nick Park"],["Spirited Away",2001,"Hayao Miyazaki"],["Shrek",2001,"Andrew Adamson, Vicky Jenson"],["Monsters, Inc.",2001,"Pete Docter"],["Finding Nemo",2003,"Andrew Stanton"],
+["The Incredibles",2004,"Brad Bird"],["Howl's Moving Castle",2004,"Hayao Miyazaki"],["Ratatouille",2007,"Brad Bird"],["Persepolis",2007,"Marjane Satrapi, Vincent Paronnaud"],["WALL·E",2008,"Andrew Stanton"],
+["Up",2009,"Pete Docter"],["Coraline",2009,"Henry Selick"],["Fantastic Mr. Fox",2009,"Wes Anderson"],["How to Train Your Dragon",2010,"Chris Sanders, Dean DeBlois"],["Toy Story 3",2010,"Lee Unkrich"],
+["Inside Out",2015,"Pete Docter"],["Your Name",2016,"Makoto Shinkai"],["Coco",2017,"Lee Unkrich"],["Spider-Man: Into the Spider-Verse",2018,"Bob Persichetti, Peter Ramsey, Rodney Rothman"],["Klaus",2019,"Sergio Pablos"],
+["Soul",2020,"Pete Docter"],["The Mitchells vs. the Machines",2021,"Mike Rianda"],["Spider-Man: Across the Spider-Verse",2023,"Joaquim Dos Santos, Kemp Powers, Justin K. Thompson"],["The Boy and the Heron",2023,"Hayao Miyazaki"],["The Wild Robot",2024,"Chris Sanders"],
+["Flow",2024,"Gints Zilbalodis"]]},
+{name: "Horror & thrillers", films: [
+["Nosferatu",1922,"F. W. Murnau"],["Rear Window",1954,"Alfred Hitchcock"],["Les Diaboliques",1955,"Henri-Georges Clouzot"],["Vertigo",1958,"Alfred Hitchcock"],["Psycho",1960,"Alfred Hitchcock"],
+["Night of the Living Dead",1968,"George A. Romero"],["Rosemary's Baby",1968,"Roman Polanski"],["The Exorcist",1973,"William Friedkin"],["The Texas Chain Saw Massacre",1974,"Tobe Hooper"],["Jaws",1975,"Steven Spielberg"],
+["Carrie",1976,"Brian De Palma"],["Suspiria",1977,"Dario Argento"],["Halloween",1978,"John Carpenter"],["Alien",1979,"Ridley Scott"],["The Shining",1980,"Stanley Kubrick"],
+["The Thing",1982,"John Carpenter"],["A Nightmare on Elm Street",1984,"Wes Craven"],["The Fly",1986,"David Cronenberg"],["The Silence of the Lambs",1991,"Jonathan Demme"],["Se7en",1995,"David Fincher"],
+["Scream",1996,"Wes Craven"],["Audition",1999,"Takashi Miike"],["The Sixth Sense",1999,"M. Night Shyamalan"],["The Blair Witch Project",1999,"Daniel Myrick, Eduardo Sánchez"],["The Others",2001,"Alejandro Amenábar"],
+["Memories of Murder",2003,"Bong Joon Ho"],["Oldboy",2003,"Park Chan-wook"],["The Descent",2005,"Neil Marshall"],["Zodiac",2007,"David Fincher"],["Let the Right One In",2008,"Tomas Alfredson"],
+["Prisoners",2013,"Denis Villeneuve"],["Gone Girl",2014,"David Fincher"],["It Follows",2014,"David Robert Mitchell"],["The Babadook",2014,"Jennifer Kent"],["The Witch",2015,"Robert Eggers"],
+["Train to Busan",2016,"Yeon Sang-ho"],["Get Out",2017,"Jordan Peele"],["Hereditary",2018,"Ari Aster"],["A Quiet Place",2018,"John Krasinski"],["Midsommar",2019,"Ari Aster"],
+["Parasite",2019,"Bong Joon Ho"],["The Substance",2024,"Coralie Fargeat"]]},
+{name: "Sci-fi", films: [
+["Metropolis",1927,"Fritz Lang"],["The Day the Earth Stood Still",1951,"Robert Wise"],["Forbidden Planet",1956,"Fred M. Wilcox"],["Invasion of the Body Snatchers",1956,"Don Siegel"],["2001: A Space Odyssey",1968,"Stanley Kubrick"],
+["Planet of the Apes",1968,"Franklin J. Schaffner"],["Solaris",1972,"Andrei Tarkovsky"],["Star Wars",1977,"George Lucas"],["Close Encounters of the Third Kind",1977,"Steven Spielberg"],["Alien",1979,"Ridley Scott"],
+["Stalker",1979,"Andrei Tarkovsky"],["The Empire Strikes Back",1980,"Irvin Kershner"],["Blade Runner",1982,"Ridley Scott"],["E.T. the Extra-Terrestrial",1982,"Steven Spielberg"],["The Thing",1982,"John Carpenter"],
+["The Terminator",1984,"James Cameron"],["Brazil",1985,"Terry Gilliam"],["Back to the Future",1985,"Robert Zemeckis"],["Aliens",1986,"James Cameron"],["RoboCop",1987,"Paul Verhoeven"],
+["Akira",1988,"Katsuhiro Otomo"],["Total Recall",1990,"Paul Verhoeven"],["Terminator 2: Judgment Day",1991,"James Cameron"],["Jurassic Park",1993,"Steven Spielberg"],["Ghost in the Shell",1995,"Mamoru Oshii"],
+["12 Monkeys",1995,"Terry Gilliam"],["Gattaca",1997,"Andrew Niccol"],["The Fifth Element",1997,"Luc Besson"],["The Matrix",1999,"The Wachowskis"],["Minority Report",2002,"Steven Spielberg"],
+["Children of Men",2006,"Alfonso Cuarón"],["Sunshine",2007,"Danny Boyle"],["District 9",2009,"Neill Blomkamp"],["Moon",2009,"Duncan Jones"],["Inception",2010,"Christopher Nolan"],
+["Looper",2012,"Rian Johnson"],["Gravity",2013,"Alfonso Cuarón"],["Her",2013,"Spike Jonze"],["Under the Skin",2013,"Jonathan Glazer"],["Interstellar",2014,"Christopher Nolan"],
+["Ex Machina",2014,"Alex Garland"],["Edge of Tomorrow",2014,"Doug Liman"],["Arrival",2016,"Denis Villeneuve"],["Blade Runner 2049",2017,"Denis Villeneuve"],["Annihilation",2018,"Alex Garland"],
+["Dune",2021,"Denis Villeneuve"],["Everything Everywhere All at Once",2022,"Daniel Kwan, Daniel Scheinert"],["Dune: Part Two",2024,"Denis Villeneuve"]]}
+];
+
+/* ---------- state ---------- */
+let P = {v: 1, m: {}, order: [], custom: [], removed: []};   // persisted
+const H = {cand: null, lo: 0, hi: 0, skip: new Set(), steps: 0};  // head-to-head, this visit only
+const undoStack = [];
+let allKey = [], allList = [], allMap = new Map();
+const all = () => { const k = [P, P.custom, P.custom.length, P.removed, P.removed.length]; if (k.some((v, i) => v !== allKey[i])) { allKey = k; const gone = new Set(P.removed); allList = BASE.concat(P.custom).filter(f => !gone.has(f.id)); allMap = new Map(allList.map(f => [f.id, f])); } return allList; };
+const byId = id => (all(), allMap.get(id));
+const meta = id => P.m[id] || {};
+const setMeta = (id, patch) => { const m = {...meta(id), ...patch}; for (const k in m) if (!m[k]) delete m[k]; if (Object.keys(m).length) P.m[id] = m; else delete P.m[id]; };
+const rankOf = id => P.order.indexOf(id);
+function change(fn, label) { undoStack.push(JSON.stringify(P)); if (undoStack.length > 40) undoStack.shift(); fn(); P.order = P.order.filter(id => byId(id)); save(); render(); if (label) toast(label); }
+
+/* ---------- storage: per-person db when available, this browser otherwise ---------- */
+const LS = 'reelrank-v1';
+let dbRef = null, saveTimer = 0, writing = Promise.resolve(), mode = 'local';
+const $ = id => document.getElementById(id);
+function lsGet() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
+function lsSet() { try { localStorage.setItem(LS, JSON.stringify(P)); } catch (e) {} }
+function setSave(t) { $('save').textContent = t; }
+function save() {
+  lsSet();
+  clearTimeout(saveTimer);
+  if (!dbRef) { setSave(mode === 'local' ? 'Saved in this browser' : 'Saved'); return; }
+  setSave('Saving…');
+  saveTimer = setTimeout(() => {
+    const body = JSON.parse(JSON.stringify(P));
+    writing = writing.then(() => dbRef.set(body)).then(() => setSave('Saved to your account'), e => {
+      if (e && e.code === 'unavailable') { setTimeout(save, 1500 + Math.random() * 1000); setSave('Retrying save…'); return; }
+      dbRef = null; mode = 'local'; setSave('Saved in this browser only');
+    });
+  }, 700);
+}
+function valid(d) { return d && typeof d === 'object' && d.m && Array.isArray(d.order); }
+async function boot() {
+  const local = lsGet(); if (valid(local)) P = {...P, ...local};
+  render(); setSave(valid(local) ? 'Saved in this browser' : 'Nothing rated yet');
+  if (!window.claude || !window.claude.use) return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const uid = db && user ? await user.id() : null;
+    if (!db || !uid) return;
+    const ref = db.doc('data/users/' + uid + '/reelrank');
+    const timer = new Promise(r => setTimeout(() => r('timeout'), 10000));
+    const snap = await Promise.race([ref.get(), timer]);
+    if (snap === 'timeout') { setSave('Account storage not reachable; saving in this browser'); return; }
+    dbRef = ref; mode = 'db';
+    if (snap.exists && valid(snap.data())) { P = {...P, ...JSON.parse(JSON.stringify(snap.data()))}; lsSet(); render(); setSave('Saved to your account'); }
+    else if (valid(local) && (local.order.length || Object.keys(local.m).length)) save();
+    else setSave('Your ratings save to your account');
+  } catch (e) { setSave('Saved in this browser'); }
+}
+
+/* ---------- posters: drawn from each title ---------- */
+const PAL = [["#e8d5b5","#b3261e","#1d1a2f"],["#0f3b57","#f2c14e","#f7efe2"],["#1f4d3a","#e9c46a","#fdf6e3"],["#f4a259","#5b8e7d","#1b1b1b"],["#2b2d42","#ef233c","#edf2f4"],["#f1e3d3","#264653","#e76f51"],["#3d0c11","#e09f3e","#fff3e0"],["#a8dadc","#1d3557","#e63946"],["#ffcad4","#3a0ca3","#1b1b1b"],["#14213d","#fca311","#e5e5e5"],["#e9edc9","#283618","#bc6c25"],["#5e548e","#f4d35e","#faf0ca"]];
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function poster(f, size, own) {
+  const h = hash(f.id), [bg, ac, ink] = PAL[h % PAL.length], kind = (h >>> 4) % 5, r = (h >>> 8) % 100;
+  let art = '';
+  if (kind === 0) art = `<circle cx="${30 + r % 40}" cy="${38 + r % 20}" r="${22 + r % 12}" fill="${ac}"/>`;
+  else if (kind === 1) art = [0, 1, 2, 3, 4].map(i => `<rect x="0" y="${12 + i * 14}" width="100" height="${5 + (r + i * 7) % 6}" fill="${ac}" opacity="${1 - i * .15}"/>`).join('');
+  else if (kind === 2) art = `<path d="M0 ${70 - r % 30} L100 ${20 + r % 30} L100 150 L0 150Z" fill="${ac}"/>`;
+  else if (kind === 3) art = [34, 26, 18, 10].map((rr, i) => `<circle cx="50" cy="52" r="${rr}" fill="none" stroke="${ac}" stroke-width="${3 + i}" opacity="${.5 + i * .15}"/>`).join('');
+  else art = Array.from({length: 30}, (_, i) => `<circle cx="${10 + (i % 6) * 16}" cy="${12 + Math.floor(i / 6) * 16}" r="${2 + ((r + i * 13) % 5)}" fill="${ac}"/>`).join('');
+  const len = f.t.length, fs = size === 'sm' ? 0 : len > 34 ? 15 : len > 20 ? 19 : len > 11 ? 24 : 30;
+  const text = size === 'sm' ? '' : `<div class="py" style="color:${ink}">${f.y || ''}${f.k === 'tv' ? ' · TV' : ''}</div><div class="pt" style="color:${ink};font-size:${size === 'lg' ? fs * 1.25 : fs}px">${esc(f.t)}</div>`;
+  // own: a poster URL supplied by the caller (search results); otherwise use the cache and queue a lookup
+  const hasOwn = own !== undefined, src = hasOwn ? (realMode ? own : null) : pcSrc(f.id, size);
+  if (!hasOwn) wantPoster(f);
+  return `<div class="poster"${hasOwn ? '' : ` data-poster-id="${esc(f.id)}" data-size="${size || ''}"`} style="background:${bg}"><svg viewBox="0 0 100 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art}</svg>${text}${src ? posterImg(src) : ''}</div>`;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+/* ---------- film & TV data from TMDB (posters, overview, genres); the drawn art stays underneath as the fallback ---------- */
+const TMDB = 'https://api.themoviedb.org/3/', TMDB_KEY = (() => { try { let k = localStorage.getItem('reelrank-tmdb-key'); if (!k) { k = (window.prompt('Paste your TMDB API key (stored only in this browser):') || '').trim(); if (k) localStorage.setItem('reelrank-tmdb-key', k); } return k || ''; } catch (e) { return ''; } })(), IMG = 'https://image.tmdb.org/t/p/';
+const PC_KEY = 'reelrank-tmdb-v1', PM_KEY = 'reelrank-poster-mode', WEEK = 7 * 864e5, SIZES = {sm: 'w154', lg: 'w500'};
+function kindOf(f) { return f && f.k === 'tv' ? 'tv' : 'movie'; }
+let PC = {};   // id -> {tm, k, pp, ov, g, va} | {none:true, at}; lock:true = your own pick, pin:'drawn'|url = image override
+try {
+  const o = JSON.parse(localStorage.getItem(PC_KEY) || 'null');
+  if (o && typeof o === 'object' && !Array.isArray(o)) PC = o;
+  else {   // first run on TMDB: keep posters you hand-picked in the Wikipedia version
+    const old = JSON.parse(localStorage.getItem('reelrank-posters-v1') || '{}') || {};
+    for (const id in old) { const e = old[id]; if (e && e.pinned) PC[id] = {pin: e.src || 'drawn', lock: true}; }
+  }
+} catch (e) {}
+let realMode = true;
+try { realMode = localStorage.getItem(PM_KEY) !== 'drawn'; } catch (e) {}
+function pcSave() { try { localStorage.setItem(PC_KEY, JSON.stringify(PC)); } catch (e) {} }
+function pcSrc(id, size) { const e = PC[id]; if (!realMode || !e || e.pin === 'drawn') return null; if (e.pin) return e.pin; return e.pp ? IMG + (SIZES[size] || 'w342') + e.pp : null; }
+function pcNeeds(id) { const e = PC[id]; if (!e) return true; if (e.tm) return e.ov === undefined; if (e.none) return !(Date.now() - (e.at || 0) < WEEK); return true; }
+const PQ = {wait: new Map(), busy: new Set(), failed: new Set(), seen: new Set(), timer: 0, live: 0, line: [], stamps: [], rt: 0, sent: 0, warned: false};
+try { const a = JSON.parse(sessionStorage.getItem('reelrank-rate') || '[]'); if (Array.isArray(a)) PQ.stamps = a.filter(t => typeof t === 'number'); } catch (e) {}   // the per-minute cap survives reloads
+const imgDone = new Set();   // image URLs that finished loading (or failed) at least once
+function posterImg(src) { return `<img class="pimg" src="${esc(src)}" loading="lazy" referrerpolicy="no-referrer" alt="" draggable="false">`; }
+document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('pimg')) { imgDone.add(t.getAttribute('src')); t.remove(); } }, true);
+document.addEventListener('load', e => { const t = e.target; if (t && t.classList && t.classList.contains('pimg')) imgDone.add(t.getAttribute('src')); }, true);
+function refreshPoster(id) {
+  document.querySelectorAll(`.poster[data-poster-id="${CSS.escape(id)}"]`).forEach(el => {
+    const src = pcSrc(id, el.dataset.size), cur = el.querySelector('.pimg');
+    if (cur && cur.getAttribute('src') === src) return;
+    if (cur) cur.remove();
+    if (src) el.insertAdjacentHTML('beforeend', posterImg(src));
+  });
+}
+/* TMDB requests: at most 4 at once and 180 per rolling minute (background lookups stop at 150, so your own clicks always get through) */
+function tmdb(path, params, urgent) {
+  return new Promise((resolve, reject) => {
+    const job = {urgent: !!urgent, url: TMDB + path + '?' + new URLSearchParams({api_key: TMDB_KEY, language: 'en-US', ...(params || {})}), resolve, reject};
+    if (urgent) PQ.line.unshift(job); else PQ.line.push(job);
+    pump();
+  });
+}
+function pump() {
+  const now = Date.now(); PQ.stamps = PQ.stamps.filter(t => now - t < 60000);
+  while (PQ.live < 4 && PQ.line.length) {
+    if (navigator.onLine === false) { PQ.line.splice(0).forEach(j => j.reject(new Error('offline'))); return; }   // fail fast, use no budget
+    if (PQ.stamps.length >= (PQ.line[0].urgent ? 180 : 150)) { clearTimeout(PQ.rt); PQ.rt = setTimeout(pump, 60000 - (now - PQ.stamps[0]) + 50); return; }
+    const {url, resolve, reject} = PQ.line.shift(); PQ.live++; PQ.sent++; PQ.stamps.push(Date.now());
+    try { sessionStorage.setItem('reelrank-rate', JSON.stringify(PQ.stamps)); } catch (e) {}
+    const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 15000);
+    Promise.resolve().then(() => fetch(url, {signal: ctl.signal}))
+      .then(r => {
+        if (r.status === 401 && !PQ.warned) { PQ.warned = true; toast('TMDB rejected the API key, so posters and search are off.'); }
+        if (!r.ok) { const err = new Error('HTTP ' + r.status); err.status = r.status; throw err; }
+        return r.json();
+      })
+      .then(resolve, reject)
+      .finally(() => { clearTimeout(kill); PQ.live--; pump(); });
+  }
+}
+const yearOf = d => { const n = parseInt(String(d || '').slice(0, 4), 10); return n >= 1870 && n <= 2100 ? n : null; };
+function compact(r, k) {
+  k = r.media_type === 'tv' || r.media_type === 'movie' ? r.media_type : (k === 'tv' ? 'tv' : 'movie');
+  return {tm: r.id, k, t: (k === 'tv' ? (r.name || r.original_name) : (r.title || r.original_title)) || '', y: yearOf(k === 'tv' ? r.first_air_date : r.release_date),
+    pp: r.poster_path || null, ov: typeof r.overview === 'string' ? r.overview : undefined, g: r.genre_ids || (r.genres || []).map(x => x.id), va: r.vote_average || 0, vc: r.vote_count || 0};
+}
+const cacheOf = c => ({tm: c.tm, k: c.k, pp: c.pp || null, ov: c.ov, g: c.g || [], va: c.va || 0});
+const normT = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+function pickMatch(res, f, k) {   // exact title and same year win; a year off by one (festival vs release) still counts
+  let best = null, bs = 0;
+  res.forEach((r, i) => {
+    const c = compact(r, k), a = normT(f.t), b = normT(c.t), o = normT(r.original_title || r.original_name);
+    let s = a && (a === b || a === o) ? 4 : a && b && (b.startsWith(a) || a.startsWith(b)) ? 1 : 0;
+    if (f.y && c.y) { const d = Math.abs(f.y - c.y); s += d === 0 ? 3 : d === 1 ? 2 : d > 2 ? -2 : 0; }
+    s -= i * 0.05;
+    if (s > bs) { bs = s; best = c; }
+  });
+  return best;
+}
+async function lookupOne(f) {
+  const k = kindOf(f);
+  if (f.tm) return compact(await tmdb(`${k}/${f.tm}`), k);
+  const path = 'search/' + k, yk = k === 'tv' ? 'first_air_date_year' : 'primary_release_year';
+  let m = null;
+  if (f.y) m = pickMatch((await tmdb(path, {query: f.t, [yk]: f.y, include_adult: 'false'})).results || [], f, k);
+  if (!m) m = pickMatch((await tmdb(path, {query: f.t, include_adult: 'false'})).results || [], f, k);
+  return m;
+}
+function wantPoster(f) {
+  if (!f || !f.id || !f.t) return;
+  PQ.seen.add(f.id);
+  if (!pcNeeds(f.id) || PQ.wait.has(f.id) || PQ.busy.has(f.id) || PQ.failed.has(f.id)) return;
+  PQ.wait.set(f.id, f); clearTimeout(PQ.timer); PQ.timer = setTimeout(flushPosters, 60); posterStatus();
+}
+function queueAllPosters() { all().forEach(wantPoster); }
+function flushPosters() {
+  const fs = [...PQ.wait.values()]; PQ.wait.clear();
+  for (const f of fs) { PQ.busy.add(f.id); lookupOne(f).then(c => posterDone(f.id, c), e => posterDone(f.id, null, !(e && e.status === 404))); }
+}
+function posterDone(id, c, failed) {
+  PQ.busy.delete(id);
+  if (failed) PQ.failed.add(id);   // network trouble: retried when back online or next visit, never cached as "none"
+  else {
+    const old = PC[id] || {}, keep = {};
+    if (old.pin) keep.pin = old.pin; if (old.lock) keep.lock = true;
+    PC[id] = c ? {...cacheOf(c), ov: c.ov || '', ...keep} : {none: true, at: Date.now(), ...keep};
+    pcSave(); refreshPoster(id);
+    if (openId === id) fillDetailWiki(id);
+    if (dcKey === 'foryou' && !$('v-discover').hidden) recRender();
+  }
+  posterStatus();
+}
+function posterStatus() {
+  const el = $('pstat'); if (!el) return;
+  if (!realMode || !(PQ.wait.size || PQ.busy.size)) { el.hidden = true; return; }
+  const ids = new Set([...PQ.seen, ...all().map(f => f.id)]);
+  el.textContent = `Posters: ${[...ids].filter(id => PC[id] && (PC[id].pp || PC[id].pin)).length}/${ids.size} loaded`; el.hidden = false;
+}
+function syncModeButtons() { $('pmReal').setAttribute('aria-pressed', String(realMode)); $('pmDrawn').setAttribute('aria-pressed', String(!realMode)); }
+function setPosterMode(real) {
+  if (real === realMode) return;
+  realMode = real; try { localStorage.setItem(PM_KEY, real ? 'real' : 'drawn'); } catch (e) {}
+  syncModeButtons(); render();
+  if (openId && byId(openId)) refreshPoster(openId);
+  posterStatus();
+}
+syncModeButtons();
+$('pmReal').onclick = () => setPosterMode(true);
+$('pmDrawn').onclick = () => setPosterMode(false);
+$('pRefresh').onclick = () => {
+  for (const id in PC) if (!PC[id] || !PC[id].lock) delete PC[id];
+  pcSave(); PQ.failed.clear(); render();
+  if (openId && byId(openId)) { refreshPoster(openId); fillDetailWiki(openId); }
+  queueAllPosters(); toast(realMode ? 'Reloading posters from TMDB' : 'Reloading data from TMDB. Switch to Real to see posters.');
+};
+addEventListener('online', () => { PQ.failed.clear(); recFail.clear(); render(); queueAllPosters(); });
+function preloadImgs(srcs) {
+  return Promise.all(srcs.map(s => new Promise(res => {
+    const im = new Image(), fin = () => { clearTimeout(t); imgDone.add(s); res(); };
+    const t = setTimeout(fin, 4000);
+    im.referrerPolicy = 'no-referrer';
+    im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(fin);
+    im.onerror = fin;
+    im.src = s;
+  })));
+}
+
+function stars(r) { if (!r) return ''; return '★'.repeat(Math.floor(r / 2)) + (r % 2 ? '½' : ''); }
+function starText(r) { return r ? (r / 2) + ' out of 5 stars' : 'not rated'; }
+
+/* ---------- head to head: films and TV rank separately; a rated title is only compared with titles that have the same stars ---------- */
+const kindIds = k => P.order.filter(id => kindOf(byId(id)) === k);
+const rankNo = id => { const f = byId(id); return f ? kindIds(kindOf(f)).indexOf(id) : -1; };
+const kindWord = (k, n) => k === 'tv' ? (n === 1 ? 'show' : 'shows') : (n === 1 ? 'film' : 'films');
+function poolFor(id) {
+  const k = kindOf(byId(id)), r = meta(id).r || 0, same = kindIds(k);
+  return r ? same.filter(x => (meta(x).r || 0) === r) : same;
+}
+function placeIndex(id) {   // where the candidate goes in P.order once the picks are done
+  const pool = H.pool;
+  if (pool.length) return H.lo < pool.length ? P.order.indexOf(pool[H.lo]) : P.order.indexOf(pool[pool.length - 1]) + 1;
+  const k = kindOf(byId(id)), r = meta(id).r || 0, same = kindIds(k);
+  if (!same.length) return P.order.length;
+  const below = r && same.find(x => (meta(x).r || 0) > 0 && meta(x).r < r);   // first title with fewer stars
+  return below ? P.order.indexOf(below) : P.order.indexOf(same[same.length - 1]) + 1;
+}
+function nextCand() {
+  const pool = all().filter(f => rankOf(f.id) < 0 && !H.skip.has(f.id));
+  const seen = pool.filter(f => meta(f.id).w || meta(f.id).r);
+  return seen.find(f => kindOf(f) === rkKind) || seen[0] || pool.find(f => kindOf(f) === rkKind) || pool[0] || null;
+}
+function startCand(id, seen) { H.cand = id; H.pool = poolFor(id); H.lo = 0; H.hi = H.pool.length; H.steps = 0; H.seen = !!seen; H.pre = null; }
+function insertCand() {
+  const id = H.cand, f = byId(id), k = kindOf(f), at = placeIndex(id);
+  const no = P.order.slice(0, at).filter(x => kindOf(byId(x)) === k).length + 1;
+  change(() => { P.order.splice(at, 0, id); setMeta(id, {w: true}); }, `Ranked ${f.t} at #${no} of your ${kindWord(k, 2)}`);
+  H.cand = null;
+}
+function quickStars(r) { return `<span class="qs" role="group" aria-label="Rate it">${[1, 2, 3, 4, 5].map(s => `<button type="button" data-q="${s * 2}" aria-label="${s} star${s > 1 ? 's' : ''}" class="${(r || 0) >= s * 2 ? 'on' : (r || 0) === s * 2 - 1 ? 'half' : ''}">★</button>`).join('')}</span>`; }
+function renderDuel() {
+  const el = $('duel');
+  if (H.cand && (!byId(H.cand) || rankOf(H.cand) >= 0)) H.cand = null;
+  if (H.cand && H.pool && H.pool.some(x => rankOf(x) < 0)) startCand(H.cand, H.seen);   // the comparison set changed meanwhile
+  if (!H.cand) { const c = nextCand(); if (!c) { el.innerHTML = `<h2>All ranked</h2><p class="q">Everything on your list has a place. Tap “Seen it” on more titles in Discover.</p>`; return; } startCand(c.id, meta(c.id).w || meta(c.id).r); }
+  const c = byId(H.cand), k = kindOf(c), any = kindIds(k).length, r = meta(c.id).r || 0;
+  if (!H.seen || !H.pool.length) {
+    const head = !any ? `Start your ${k === 'tv' ? 'TV' : 'film'} ranking` : H.seen ? 'Ready to place' : 'Have you seen it?';
+    const sub = !any ? `Pick a ${kindWord(k, 1)} you have seen. Every ${kindWord(k, 1)} after it gets placed by a few quick this-or-that picks.`
+      : H.seen ? `It's your first ${stars(r)} ${kindWord(k, 1)}, so its stars decide where it goes.`
+      : `Rate it first and it's only compared with ${kindWord(k, 2)} you gave the same stars.`;
+    el.innerHTML = `<h2>${head}</h2><p class="q">${sub}</p>
+      <div class="solo">${poster(c)}<div><b>${esc(c.t)}</b><p class="dim">${c.y || ''}${k === 'tv' ? ' · TV' : ''}${c.d ? ' · ' + esc(c.d) : ''}</p>
+      ${H.seen && any ? '' : `<p class="dim" style="margin-top:8px">${r ? 'Your stars' : 'Seen it? Rate it'}</p>${quickStars(r)}`}
+      <div class="row2"><button class="btn pri" id="dSeen">${H.seen && any ? 'Place it' : 'Seen it, rank it'}</button>${H.seen && any ? '' : '<button class="btn" id="dNot">Not seen</button>'}</div></div></div>`;
+    $('dSeen').onclick = () => { startCand(c.id, true); if (!H.pool.length) insertCand(); else renderDuel(); };
+    if ($('dNot')) $('dNot').onclick = () => { H.skip.add(c.id); H.cand = null; renderDuel(); };
+    el.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => { const v = +b.dataset.q; change(() => setMeta(c.id, {r: v, w: true})); startCand(c.id, true); if (!H.pool.length) insertCand(); else renderDuel(); }; });
+    return;
+  }
+  if (H.lo >= H.hi) { insertCand(); return; }
+  const mid = (H.lo + H.hi) >> 1, o = byId(H.pool[mid]);
+  const left = Math.ceil(Math.log2(H.hi - H.lo + 1)), total = H.steps + left;
+  // load both posters before showing the pair, so the cards don't pop in (gives up after 4 s per image)
+  const want = [c, o].map(x => pcSrc(x.id)).filter(s => s && !imgDone.has(s));
+  if (want.length) {
+    const key = c.id + '|' + o.id;
+    if (H.pre !== key) { H.pre = key; preloadImgs(want).then(() => { if (H.pre === key) { H.pre = null; if (!$('v-ranking').hidden) renderDuel(); } }); }
+    if (el.querySelector('.pair')) el.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    else el.innerHTML = `<h2>Which do you like more?</h2><p class="q">Getting the posters ready…</p>`;
+    return;
+  }
+  H.pre = null;
+  el.innerHTML = `<h2>Which do you like more?</h2><p class="q">Pick one. About ${left} more ${left === 1 ? 'pick' : 'picks'} to place ${esc(c.t)}${r ? ` among your ${stars(r)} ${kindWord(k, 2)}` : ''}.</p>
+    <div class="pair"><button class="pick" id="pA">${poster(c)}<div class="cap">${esc(c.t)}<span>${c.y || ''} · new</span></div></button>
+    <button class="pick" id="pB">${poster(o)}<div class="cap">${esc(o.t)}<span>${o.y || ''} · now #${rankNo(o.id) + 1}</span></div></button></div>
+    <div class="prog"><i style="width:${Math.round(H.steps / Math.max(1, total) * 100)}%"></i></div>
+    <div class="row2"><button class="btn" id="pSkip">Skip this one</button></div>`;
+  $('pA').onclick = () => { H.hi = mid; H.steps++; renderDuel(); };
+  $('pB').onclick = () => { H.lo = mid + 1; H.steps++; renderDuel(); };
+  $('pSkip').onclick = () => { H.skip.add(c.id); H.cand = null; renderDuel(); };
+}
+
+/* ---------- ranking list: one kind at a time ---------- */
+let rkKind = 'movie';
+function renderList() {
+  const hasTv = all().some(f => kindOf(f) === 'tv');
+  if (!hasTv) rkKind = 'movie';
+  $('rkKind').hidden = !hasTv;
+  $('rkFilms').setAttribute('aria-pressed', String(rkKind === 'movie')); $('rkTv').setAttribute('aria-pressed', String(rkKind === 'tv'));
+  const L = $('list'), ids = kindIds(rkKind);
+  if (!ids.length) { L.innerHTML = `<li class="empty">No ${kindWord(rkKind, 2)} ranked yet. Answer the picks and your list builds itself here.</li>`; return; }
+  L.innerHTML = ids.map((id, i) => { const f = byId(id), m = meta(id); return `<li class="item" data-id="${id}">
+    <button class="grip" aria-label="Drag to reorder ${esc(f.t)}">⠿</button><span class="num">${i + 1}</span><div class="mini">${poster(f, 'sm')}</div>
+    <div class="ttl" data-open="${id}"><b>${esc(f.t)}</b><span>${f.y || ''}${m.r ? ' · <span class="stars">' + stars(m.r) + '</span>' : ''}${m.l ? ' · <span class="heart">♥</span>' : ''}</span></div>
+    <div class="ia"><button class="ib" data-up="${id}" aria-label="Move up"${i ? '' : ' disabled'}>▲</button><button class="ib" data-dn="${id}" aria-label="Move down"${i < ids.length - 1 ? '' : ' disabled'}>▼</button><button class="ib" data-un="${id}" aria-label="Take ${esc(f.t)} out of the ranking">✕</button></div></li>`; }).join('');
+}
+function setRkKind(k) { rkKind = k; if (H.cand && !H.steps && byId(H.cand) && kindOf(byId(H.cand)) !== k) H.cand = null; render(); }   // an untouched duel switches to the kind on screen
+$('rkFilms').onclick = () => setRkKind('movie');
+$('rkTv').onclick = () => setRkKind('tv');
+$('list').addEventListener('click', e => {
+  const t = e.target.closest('[data-up],[data-dn],[data-un],[data-open]'); if (!t) return;
+  if (t.dataset.open) return openDetail(t.dataset.open);
+  const id = t.dataset.up || t.dataset.dn || t.dataset.un, ids = kindIds(rkKind), j = ids.indexOf(id);
+  const swap = b => { const x = P.order.indexOf(id), y = P.order.indexOf(b); P.order[x] = b; P.order[y] = id; };
+  if (t.dataset.up && j > 0) change(() => swap(ids[j - 1]));
+  else if (t.dataset.dn && j >= 0 && j < ids.length - 1) change(() => swap(ids[j + 1]));
+  else if (t.dataset.un) change(() => P.order.splice(rankOf(id), 1), `${byId(id).t} taken out of the ranking`);
+});
+/* pointer drag on the handle (reorders only the kind on screen) */
+let drag = null;
+$('list').addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'); if (!g) return;
+  const li = g.closest('.item'); drag = {li, id: li.dataset.id}; li.classList.add('drag');
+  $('list').setPointerCapture(e.pointerId); e.preventDefault();
+});
+$('list').addEventListener('pointermove', e => {
+  if (!drag) return;
+  const items = [...$('list').children].filter(x => x !== drag.li);
+  let before = null; for (const it of items) { const r = it.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { before = it; break; } }
+  if (before !== drag.li.nextElementSibling) $('list').insertBefore(drag.li, before);
+  if (e.clientY < 40) scrollBy(0, -12); else if (e.clientY > innerHeight - 40) scrollBy(0, 12);
+});
+const endDrag = () => {
+  if (!drag) return;
+  const ids = [...$('list').children].map(x => x.dataset.id), k = rkKind; drag = null;
+  if (ids.join() === kindIds(k).join()) { render(); return; }
+  change(() => { let j = 0; P.order = P.order.map(x => kindOf(byId(x)) === k ? ids[j++] : x); });
+};
+$('list').addEventListener('pointerup', endDrag); $('list').addEventListener('pointercancel', endDrag);
+
+/* ---------- film wall ---------- */
+function decades() { const s = [...new Set(all().map(f => f.y ? Math.floor(f.y / 10) * 10 : null).filter(Boolean))].sort(); return s; }
+function renderWall() {
+  const q = $('q').value.trim().toLowerCase(), kd = $('fKind').value, show = $('fShow').value, dec = $('fDec').value, sort = $('fSort').value;
+  let fs = all().filter(f => {
+    const m = meta(f.id), r = rankOf(f.id) >= 0;
+    if (q && !(f.t.toLowerCase().includes(q) || (f.d || '').toLowerCase().includes(q))) return false;
+    if (dec !== 'all' && Math.floor((f.y || 0) / 10) * 10 !== +dec) return false;
+    if (kd !== 'all' && kindOf(f) !== kd) return false;
+    return show === 'all' || (show === 'seen' && (m.w || m.r || r)) || (show === 'unseen' && !(m.w || m.r || r)) || (show === 'liked' && m.l) || (show === 'ranked' && r) || (show === 'unranked' && !r);
+  });
+  const rk = f => { const i = rankNo(f.id); return i < 0 ? 1e6 : i; };
+  const cmp = {rank: (a, b) => rk(a) - rk(b) || (meta(b.id).r || 0) - (meta(a.id).r || 0) || a.t.localeCompare(b.t), rating: (a, b) => (meta(b.id).r || 0) - (meta(a.id).r || 0) || rk(a) - rk(b), new: (a, b) => (b.y || 0) - (a.y || 0), old: (a, b) => (a.y || 9999) - (b.y || 9999), title: (a, b) => a.t.localeCompare(b.t)}[sort];
+  fs.sort(cmp);
+  $('wall').innerHTML = fs.length ? fs.map(f => { const m = meta(f.id), i = rankNo(f.id); return `<div class="card"><button data-open="${f.id}" aria-label="${esc(f.t)}, ${f.y || ''}">${poster(f)}${i >= 0 ? `<span class="badge">${kindOf(f) === 'tv' ? 'TV ' : ''}#${i + 1}</span>` : ''}</button>
+    <div class="meta"><span class="stars" aria-label="${starText(m.r)}">${stars(m.r)}</span><span>${m.l ? '<span class="heart" aria-label="liked">♥</span>' : ''}${(m.w || m.r || i >= 0) && !m.r && !m.l ? '<span class="dim">watched</span>' : ''}</span></div></div>`; }).join('')
+    : `<p class="empty" style="grid-column:1/-1">Nothing matches. Clear the search or change the filters.</p>`;
+}
+$('wall').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openDetail(b.dataset.open); });
+for (const id of ['q', 'fKind', 'fShow', 'fDec', 'fSort']) $(id).addEventListener('input', renderWall);
+
+/* ---------- detail sheet ---------- */
+let openId = null, noteTimer = 0;
+function starSvg(fill) { const id = 'h' + Math.random().toString(36).slice(2, 7); return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${id}"><stop offset="${fill * 100}%" stop-color="var(--gold)"/><stop offset="${fill * 100}%" stop-color="var(--line)"/></linearGradient></defs><path fill="url(#${id})" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>`; }
+function openDetail(id) {
+  openId = id; const f = byId(id); if (!f) return;
+  const m = meta(id), i = rankOf(id);
+  $('dSheet').innerHTML = `<button class="x" data-close aria-label="Close">✕</button>
+   <div class="dgrid"><div>${poster(f, 'lg')}<div class="pfix"><button class="lnk" id="dWrong" aria-expanded="false" aria-controls="dPick">Wrong poster?</button><span id="dWiki"></span></div></div><div>
+    <h2 id="dTitle">${esc(f.t)}</h2><p class="sub" id="dSub">${esc(subLine(f))}</p>
+    <p class="plot" id="dPlot" hidden></p>
+    <div class="rate" id="rate" role="slider" tabindex="0" aria-label="Your rating" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${(m.r || 0) / 2}" aria-valuetext="${starText(m.r)}">${[0, 1, 2, 3, 4].map(k => starSvg(Math.max(0, Math.min(1, ((m.r || 0) - k * 2) / 2)))).join('')}</div>
+    <p class="dim">${m.r ? starText(m.r) + '. Tap the same star again to clear.' : 'Tap the left half of a star for a half star.'}</p>
+    <div class="tog"><button class="btn" id="dLike" aria-pressed="${!!m.l}">${m.l ? '♥ Liked' : '♡ Like'}</button><button class="btn w" id="dWatch" aria-pressed="${!!(m.w || m.r || i >= 0)}">${m.w || m.r || i >= 0 ? '✓ Watched' : 'Mark watched'}</button>
+     ${i >= 0 ? `<button class="btn" id="dUnrank">Remove from ranking (#${rankNo(id) + 1})</button>` : `<button class="btn pri" id="dRank">Rank it</button>`}</div>
+    <label class="dim" for="dNote">Your note</label><textarea id="dNote" maxlength="2000" placeholder="What stayed with you?">${esc(m.n || '')}</textarea>
+    <p class="note"><button class="btn" id="dDel">Delete from my list</button></p>
+   </div></div><div class="picker" id="dPick" hidden></div>`;
+  fillDetailWiki(id); showPicker(id);
+  $('dWrong').onclick = () => { if (pickFor === id) pickFor = null; else { pickFor = id; if (picks.get(id) === null) picks.delete(id); } showPicker(id); };
+  $('detail').hidden = false; $('dSheet').querySelector('.x').focus();
+  const rate = $('rate');
+  const setR = r => change(() => setMeta(id, {r: r, w: true}));
+  rate.onclick = e => { const svgs = [...rate.children]; const k = svgs.findIndex(s => { const b = s.getBoundingClientRect(); return e.clientX <= b.right; }); if (k < 0) return; const b = svgs[k].getBoundingClientRect(); const r = k * 2 + (e.clientX < b.left + b.width / 2 ? 1 : 2); setR(r === meta(id).r ? 0 : r); openDetail(id); $('rate').focus(); };
+  rate.onkeydown = e => { const r = meta(id).r || 0; if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setR(Math.min(10, r + 1)); openDetail(id); $('rate').focus(); e.preventDefault(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setR(Math.max(0, r - 1)); openDetail(id); $('rate').focus(); e.preventDefault(); } };
+  $('dLike').onclick = () => { change(() => setMeta(id, {l: !meta(id).l, w: true})); openDetail(id); };
+  $('dWatch').onclick = () => { const on = !(meta(id).w || meta(id).r || rankOf(id) >= 0); if (!on && (meta(id).r || rankOf(id) >= 0)) { toast('Rated or ranked films count as watched'); return; } change(() => setMeta(id, {w: on})); openDetail(id); };
+  if ($('dRank')) $('dRank').onclick = () => { closeAll(); rkKind = kindOf(byId(id)); startCand(id, true); H.skip.delete(id); location.hash = 'ranking'; if (!H.pool.length) insertCand(); else render(); };
+  if ($('dUnrank')) $('dUnrank').onclick = () => { change(() => P.order.splice(rankOf(id), 1)); openDetail(id); };
+  $('dNote').oninput = e => { clearTimeout(noteTimer); const v = e.target.value; noteTimer = setTimeout(() => { change(() => setMeta(id, {n: v.trim() ? v : ''})); }, 600); };
+  $('dDel').onclick = () => { const f2 = byId(id); change(() => { if (P.custom.some(c => c.id === id)) P.custom = P.custom.filter(c => c.id !== id); else P.removed.push(id); delete P.m[id]; }, `Deleted ${f2.t}. Undo brings it back.`); closeAll(); };
+}
+/* TMDB extras in the sheet: link, overview, a missing director filled once, and the title/poster picker */
+const picks = new Map(), pickBusy = new Set(), dirBusy = new Set();
+let pickFor = null;
+const subLine = f => [f.y, kindOf(f) === 'tv' ? 'TV series' : '', f.d ? (kindOf(f) === 'tv' ? 'created by ' : 'directed by ') + f.d : ''].filter(Boolean).join(' · ');
+function fillDetailWiki(id) {
+  if (openId !== id || !$('dWiki')) return;
+  const e = PC[id] || {}, f = byId(id);
+  $('dWiki').innerHTML = e.tm ? `<a class="lnk" href="https://www.themoviedb.org/${e.k === 'tv' ? 'tv' : 'movie'}/${e.tm}" target="_blank" rel="noopener noreferrer">Open on TMDB</a>` : '';
+  $('dPlot').textContent = e.ov || ''; $('dPlot').hidden = !e.ov;
+  const c = P.custom.find(x => x.id === id);
+  if (f && c && !c.d && e.tm && !dirBusy.has(id)) {   // saved straight onto your film, no undo step
+    dirBusy.add(id);
+    const k = e.k === 'tv' ? 'tv' : 'movie';
+    tmdb(`${k}/${e.tm}`, k === 'movie' ? {append_to_response: 'credits'} : {}, true).then(j => {
+      const d = k === 'tv' ? (j.created_by || []).map(x => x.name).slice(0, 2).join(', ') : ((j.credits && j.credits.crew) || []).filter(x => x.job === 'Director').map(x => x.name).slice(0, 2).join(', ');
+      const cc = P.custom.find(x => x.id === id);
+      if (d && cc && !cc.d) { cc.d = d; save(); if (openId === id && $('dSub')) $('dSub').textContent = subLine(cc); }
+    }, () => dirBusy.delete(id));
+  }
+}
+function pinPoster(id, entry, msg) {
+  PC[id] = entry; pcSave(); PQ.failed.delete(id); refreshPoster(id);
+  pickFor = null; showPicker(id); fillDetailWiki(id); toast(msg);
+}
+function showPicker(id) {
+  const box = $('dPick'), f = byId(id); if (!box || openId !== id || !f) return;
+  $('dWrong').setAttribute('aria-expanded', String(pickFor === id));
+  if (pickFor !== id) { box.hidden = true; box.innerHTML = ''; return; }
+  const e = PC[id] || {}, res = picks.get(id);
+  let body;
+  if (res === undefined) body = '<p class="dim" style="margin-top:12px">Searching TMDB…</p>';
+  else if (res === null) body = `<p class="dim" style="margin-top:12px">${navigator.onLine === false ? "You're offline. Connect and try again." : "Couldn't reach TMDB. Try again in a moment."}</p>`;
+  else if (!res.length) body = '<p class="dim" style="margin-top:12px">No matches with posters on TMDB.</p>';
+  else body = `<div class="pickgrid">${res.map((c, i) => `<button data-pk="${i}" aria-label="Use ${esc(c.t)}${c.y ? ', ' + c.y : ''}"><div class="poster">${posterImg(IMG + 'w185' + c.pp)}</div><small><b>${esc(c.t)}</b>${[c.y, c.k === 'tv' ? 'TV' : 'Film'].filter(Boolean).join(' · ')}</small></button>`).join('')}</div>`;
+  box.hidden = false;
+  box.innerHTML = `<h3>Choose the right title</h3><p class="dim" style="margin-top:4px">TMDB results for “${esc(f.t)}”. Your pick also sets the plot, the link and the recommendations, and is kept until you change it.</p>
+   <div class="row2"><button class="btn" id="pkDrawn">Use drawn art</button>${e.lock ? '<button class="btn" id="pkAuto">Back to automatic</button>' : ''}</div>${body}`;
+  $('pkDrawn').onclick = () => pinPoster(id, {...e, pin: 'drawn', lock: true}, 'This title now uses drawn art');
+  if ($('pkAuto')) $('pkAuto').onclick = () => { delete PC[id]; pcSave(); PQ.failed.delete(id); refreshPoster(id); wantPoster(byId(id)); pickFor = null; showPicker(id); fillDetailWiki(id); toast('Back to automatic'); };
+  box.querySelectorAll('[data-pk]').forEach(b => { b.onclick = () => { const c = res[+b.dataset.pk]; pinPoster(id, {...cacheOf(c), ov: c.ov || '', lock: true}, realMode ? 'Saved' : 'Saved. Switch to Real to see the poster.'); }; });
+  if (res === undefined && !pickBusy.has(id)) {
+    pickBusy.add(id);
+    tmdb('search/multi', {query: f.t, include_adult: 'false'}, true)
+      .then(j => (j.results || []).filter(r => (r.media_type === 'movie' || r.media_type === 'tv') && r.poster_path).map(r => compact(r))
+        .sort((a, b) => (a.y === f.y ? 0 : 1) - (b.y === f.y ? 0 : 1)).slice(0, 12), () => null)
+      .then(r => { pickBusy.delete(id); picks.set(id, r); showPicker(id); });
+  }
+}
+function closeAll() { for (const m of document.querySelectorAll('.modal')) m.hidden = true; openId = null; pickFor = null; }
+document.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.classList.contains('modal')) closeAll(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+
+/* ---------- add: TMDB search over films and TV, manual form as the fallback ---------- */
+const filmId = (t, y, k) => slug(t) + '-' + (y || 'x') + (k === 'tv' ? '-tv' : '');
+function listMatch(c) {   // the film on your list that is this title (same id, or same TMDB title)
+  const id = filmId(c.t, c.y, c.k), k = c.k === 'tv' ? 'tv' : 'movie';
+  return byId(id) || (c.tm ? all().find(f => (f.tm === c.tm && kindOf(f) === k) || (PC[f.id] && PC[f.id].tm === c.tm && (PC[f.id].k || 'movie') === k)) : null) || null;
+}
+/* add in ONE change() so one Undo takes them all back; TMDB titles fill the cache so no lookup is needed */
+function addFilms(list, label, seen) {
+  const have = new Set(all().map(f => f.id)), fresh = [];
+  for (const f of list) { if (listMatch(f)) continue; const id = filmId(f.t, f.y, f.k); if (!have.has(id)) { have.add(id); fresh.push({...f, id}); } }
+  if (!fresh.length) return 0;
+  for (const f of fresh) if (f.tm && !(PC[f.id] && PC[f.id].lock)) PC[f.id] = cacheOf(f);
+  pcSave();
+  change(() => {
+    for (const f of fresh) {
+      if (P.removed.includes(f.id)) P.removed = P.removed.filter(r => r !== f.id);
+      else { const c = {id: f.id, t: f.t, y: f.y || null, d: f.d || ''}; if (f.k === 'tv') c.k = 'tv'; if (f.tm) c.tm = f.tm; P.custom.push(c); }
+      if (seen) setMeta(f.id, {w: true});
+    }
+  }, label || (fresh.length === 1 ? `Added ${fresh[0].t}` : `Added ${fresh.length} titles`));
+  return fresh.length;
+}
+function seenOrAdd(f, seen) {
+  const on = listMatch(f);
+  if (on) { if (seen && !(meta(on.id).w || meta(on.id).r)) change(() => setMeta(on.id, {w: true}), `Marked ${on.t} as seen`); else toast(`${on.t} is already on your list`); return; }
+  addFilms([f], seen ? `Added ${f.t} as seen` : `Added ${f.t}`, seen);
+}
+const aCache = new Map();   // search text -> results, this visit only
+let aTimer = 0, aSeq = 0, aRes = [], aShown = '';
+async function runSearch(q) {
+  const key = q.toLowerCase();
+  if (aCache.has(key)) return aCache.get(key);
+  const j = await tmdb('search/multi', {query: q, include_adult: 'false'}, true);
+  const r = (j.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').map(x => compact(x)).filter(c => c.t).slice(0, 12);
+  aCache.set(key, r); return r;
+}
+const aMsg = t => { $('aMsg').textContent = t; $('aMsg').hidden = !t; };
+function showResults() {
+  $('aRes').innerHTML = aRes.map((h, i) => {
+    const on = listMatch(h), m = on ? meta(on.id) : {}, seen = on && (m.w || m.r || rankOf(on.id) >= 0);
+    return `<div class="res"><div>${poster({id: filmId(h.t, h.y, h.k), t: h.t, y: h.y, k: h.k}, 'sm', h.pp ? IMG + 'w154' + h.pp : null)}</div>
+     <div><b>${esc(h.t)}</b><span class="dim">${[h.y, h.k === 'tv' ? 'TV series' : 'Film'].filter(Boolean).join(' · ')}</span></div>
+     <div class="ra">${seen ? '<span class="on">✓ Seen</span>' : on ? `<span class="on">On your list</span><button class="btn addb" data-seen="${i}">Seen it</button>`
+       : `<button class="btn addb" data-seen="${i}" aria-label="Seen ${esc(h.t)}">Seen it</button><button class="btn addb" data-add="${i}" aria-label="Add ${esc(h.t)}">Add</button>`}</div></div>`;
+  }).join('');
+}
+async function doSearch(q) {
+  const seq = ++aSeq; aMsg('Searching TMDB…');
+  try {
+    const r = await runSearch(q); if (seq !== aSeq) return null;
+    aRes = r; aShown = q; showResults();
+    aMsg(r.length ? '' : `Nothing found for “${q}”. Try another spelling, or add it manually below.`);
+    return r;
+  } catch (e) {
+    if (seq !== aSeq) return null;
+    aRes = []; aShown = ''; showResults();
+    aMsg(navigator.onLine === false ? "You're offline, so search isn't available right now. You can still add the title manually below." : "Couldn't reach TMDB just now. Try again in a moment, or add the title manually below.");
+    return null;
+  }
+}
+$('aQ').addEventListener('input', () => {
+  clearTimeout(aTimer); const q = $('aQ').value.trim();
+  if (!q) { aSeq++; aRes = []; aShown = ''; showResults(); aMsg('Type a title. Press Enter to add the top result.'); return; }
+  aTimer = setTimeout(() => doSearch(q), 350);
+});
+$('aQ').addEventListener('keydown', async e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault(); clearTimeout(aTimer);
+  const q = $('aQ').value.trim(); if (!q) return;
+  const r = aShown === q ? aRes : await doSearch(q);
+  if (r && r.length) { seenOrAdd(r[0], false); showResults(); }
+});
+$('aRes').addEventListener('click', e => { const b = e.target.closest('[data-add],[data-seen]'); if (!b) return; const h = aRes[+(b.dataset.add || b.dataset.seen)]; if (h) { seenOrAdd(h, !!b.dataset.seen); showResults(); } });
+$('aManual').onclick = () => { $('addForm').hidden = false; if (!$('aT').value) $('aT').value = $('aQ').value.trim(); $('aT').focus(); };
+$('addBtn').onclick = () => { $('adder').hidden = false; $('addForm').hidden = true; showResults(); $('aQ').focus(); $('aQ').select(); };
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = $('aT').value.trim(), y = parseInt($('aY').value, 10) || null, d = $('aD').value.trim(), k = $('aK').value === 'tv' ? 'tv' : 'movie';
+  if (!t) return;
+  const id = filmId(t, y, k); if (all().some(f => f.id === id)) { toast('That title is already on your list'); return; }
+  if (P.removed.includes(id)) { change(() => { P.removed = P.removed.filter(r => r !== id); }, `${t} is back on your list`); }
+  else change(() => P.custom.push(k === 'tv' ? {id, t, y, d, k} : {id, t, y, d}), `Added ${t}`);
+  $('addForm').reset(); closeAll(); openDetail(id);
+});
+
+/* ---------- discover: TMDB lists, your recommendations and the curated collections ---------- */
+const SOURCES = [
+  {key: 'foryou', name: 'For you'},
+  {key: 'trend', name: 'Trending this week', path: 'trending/all/week'},
+  {key: 'popm', name: 'Popular films', path: 'movie/popular', k: 'movie'},
+  {key: 'topm', name: 'Top rated films', path: 'movie/top_rated', k: 'movie'},
+  {key: 'newm', name: 'In cinemas', path: 'movie/now_playing', k: 'movie', params: {region: 'IN'}},
+  {key: 'ind', name: 'Popular Indian films', path: 'discover/movie', k: 'movie', params: {with_origin_country: 'IN', sort_by: 'popularity.desc', 'vote_count.gte': '50'}},
+  {key: 'popt', name: 'Popular TV', path: 'tv/popular', k: 'tv'},
+  {key: 'topt', name: 'Top rated TV', path: 'tv/top_rated', k: 'tv'},
+  ...COLLECTIONS.map((c, i) => ({key: 'c' + i, name: c.name, col: c}))
+];
+let dcKey = null, dcShown = new Map();
+const lists = new Map();   // TMDB list key -> {items, page, pages, busy, err}, this visit only
+function loadList(src) {
+  let L = lists.get(src.key);
+  if (!L) { L = {items: [], page: 0, pages: 1, busy: false, err: false}; lists.set(src.key, L); }
+  if (L.busy || L.page >= L.pages) return L;
+  L.busy = true; L.err = false;
+  tmdb(src.path, {page: String(L.page + 1), ...(src.params || {})}, true).then(j => {
+    const have = new Set(L.items.map(x => x.k + x.tm));
+    for (const r of j.results || []) {
+      if (!src.k && r.media_type !== 'movie' && r.media_type !== 'tv') continue;
+      const c = compact(r, src.k); if (c.t && !have.has(c.k + c.tm)) { have.add(c.k + c.tm); L.items.push(c); }
+    }
+    L.page = j.page || L.page + 1; L.pages = Math.min(j.total_pages || 1, 25);
+  }, () => { L.err = true; }).then(() => { L.busy = false; if (dcKey === src.key && !$('v-discover').hidden) renderDiscover(); });
+  return L;
+}
+function cardFor(f) {
+  const on = listMatch(f), m = on ? meta(on.id) : {}, seen = on && (m.w || m.r || rankOf(on.id) >= 0);
+  const pic = on ? poster(on) : f.tm ? poster(f, undefined, f.pp ? IMG + 'w342' + f.pp : null) : poster(f);
+  const act = !on ? `<button class="btn addb" data-seen="${f.id}" aria-label="Seen ${esc(f.t)}">Seen it</button><button class="btn addb" data-dadd="${f.id}" aria-label="Add ${esc(f.t)} to my list">+ List</button>`
+    : seen ? `<span class="qs" role="group" aria-label="Rate ${esc(on.t)}">${[1, 2, 3, 4, 5].map(s => `<button data-qr="${on.id}:${s * 2}" aria-label="${s} star${s > 1 ? 's' : ''}" class="${(m.r || 0) >= s * 2 ? 'on' : (m.r || 0) === s * 2 - 1 ? 'half' : ''}">★</button>`).join('')}</span>`
+    : `<span class="on">On your list</span><button class="btn addb" data-seen="${f.id}">Seen it</button>`;
+  return `<div class="card">${on ? `<button data-open="${on.id}" aria-label="${esc(f.t)}">${pic}</button>` : pic}
+    <div class="cap2"><b>${esc(f.t)}</b> <span>${f.y || ''}${f.k === 'tv' ? ' · TV' : ''}</span>${f.why && !on ? `<small class="why">${esc(f.why)}</small>` : ''}</div>
+    <div class="cact">${act}${f.why && !on ? `<button class="ib nx" data-nope="${f.id}" aria-label="Not interested in ${esc(f.t)}" title="Not interested">✕</button>` : ''}</div></div>`;
+}
+function renderDiscover() {
+  if (!dcKey) dcKey = all().some(f => rankOf(f.id) >= 0 || meta(f.id).r) ? 'foryou' : 'popm';
+  $('chips').innerHTML = SOURCES.map(s => `<button class="chip" data-dc="${s.key}" aria-pressed="${s.key === dcKey}">${esc(s.name)}${s.col ? ` <span>${s.col.films.length}</span>` : ''}</button>`).join('');
+  const src = SOURCES.find(s => s.key === dcKey) || SOURCES[0];
+  $('recTools').hidden = src.key !== 'foryou';
+  let fs = [], note = '', L = null;
+  if (src.col) fs = src.col.films.map(([t, y, d]) => ({id: filmId(t, y), t, y, d}));
+  else if (src.key === 'foryou') { const R = recState(); fs = R.items; note = R.note; }
+  else {
+    L = lists.get(src.key) || loadList(src); fs = L.items.map(c => ({...c, id: filmId(c.t, c.y, c.k)}));
+    if (!fs.length) note = L.err ? (navigator.onLine === false ? "You're offline. These lists need an internet connection." : "Couldn't reach TMDB. Tap the chip again to retry.") : 'Loading from TMDB…';
+  }
+  const missing = fs.filter(f => !listMatch(f));
+  $('dAll').disabled = !missing.length;
+  $('dCount').textContent = fs.length ? `${fs.length - missing.length} of ${fs.length}${src.col ? '' : ' shown'} already on your list` : '';
+  const waiting = all().filter(f => rankOf(f.id) < 0 && (meta(f.id).w || meta(f.id).r) && !H.skip.has(f.id)).length;
+  $('dWait').innerHTML = waiting ? `${waiting} seen ${waiting === 1 ? 'title is' : 'titles are'} waiting to be ranked. <a href="#ranking">Rank them</a>` : '';
+  $('dWait').hidden = !waiting;
+  $('dNote').textContent = note; $('dNote').hidden = !note;
+  const show = $('dHide').checked ? missing : fs;
+  dcShown = new Map(fs.map(f => [f.id, f]));
+  const more = L && L.items.length && L.page < L.pages ? `<button class="btn" id="dMore" style="grid-column:1/-1;justify-self:center"${L.busy ? ' disabled' : ''}>${L.busy ? 'Loading…' : 'Load more'}</button>` : '';
+  $('dWall').innerHTML = (show.length ? show.map(cardFor).join('') : fs.length ? `<p class="empty" style="grid-column:1/-1">Everything shown here is already on your list.</p>` : '') + more;
+  if ($('dMore')) $('dMore').onclick = () => { loadList(src); renderDiscover(); };
+}
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-dc]'); if (!b) return;
+  dcKey = b.dataset.dc; const L = lists.get(dcKey); if (L && L.err && !L.items.length) lists.delete(dcKey);
+  if (dcKey === 'foryou') recFail.clear();
+  renderDiscover();
+});
+for (const id of ['dHide', 'rKind', 'rFrom']) $(id).addEventListener('change', renderDiscover);
+$('dWall').addEventListener('click', e => {
+  const b = e.target.closest('[data-dadd],[data-seen],[data-qr],[data-nope],[data-open]'); if (!b) return;
+  if (b.dataset.qr) { const [id, v] = b.dataset.qr.split(':'), r = +v === meta(id).r ? 0 : +v; change(() => setMeta(id, {r, w: true}), r ? `${byId(id).t}: ${stars(r)}` : `Cleared the stars on ${byId(id).t}`); return; }
+  if (b.dataset.open) { openDetail(b.dataset.open); return; }
+  const f = dcShown.get(b.dataset.dadd || b.dataset.seen || b.dataset.nope); if (!f) return;
+  if (b.dataset.nope) { HIDDEN.add(f.k + ':' + f.tm); try { localStorage.setItem(HD_KEY, JSON.stringify([...HIDDEN])); } catch (er) {} renderDiscover(); toast(`${f.t} won't be suggested again`); return; }
+  seenOrAdd(f, !!b.dataset.seen);
+});
+$('dAll').onclick = () => {
+  const src = SOURCES.find(s => s.key === dcKey) || SOURCES[0], missing = [...dcShown.values()].filter(f => !listMatch(f)), n = missing.length;
+  if (!n) return;
+  $('cfTitle').textContent = `Add ${n} ${n === 1 ? 'title' : 'titles'}?`;
+  $('cfText').textContent = `This adds ${n} ${n === 1 ? 'title' : 'titles'} from “${src.name}” to your list as not seen yet. One Undo takes them all back.`;
+  $('confirmer').hidden = false; $('cfYes').focus();
+  $('cfYes').onclick = () => { closeAll(); addFilms(missing, `Added ${n} titles from ${src.name}`); };
+};
+
+/* ---------- For you: TMDB recommendations for your best-ranked titles, weighted by your genre taste ---------- */
+const RC_KEY = 'reelrank-recs-v1', HD_KEY = 'reelrank-hidden-v1';
+let RC = {}, HIDDEN = new Set();
+try { const o = JSON.parse(localStorage.getItem(RC_KEY) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) RC = o; } catch (e) {}
+try { const a = JSON.parse(localStorage.getItem(HD_KEY) || '[]'); if (Array.isArray(a)) HIDDEN = new Set(a); } catch (e) {}
+const recBusy = new Set(), recFail = new Set();
+let rrT = 0;
+function recRender() { clearTimeout(rrT); rrT = setTimeout(() => { if (dcKey === 'foryou' && !$('v-discover').hidden) renderDiscover(); }, 200); }
+function rcSave() {
+  Object.keys(RC).sort((a, b) => RC[b].at - RC[a].at).slice(60).forEach(k => delete RC[k]);
+  try { localStorage.setItem(RC_KEY, JSON.stringify(RC)); } catch (e) {}
+}
+function seeds() {   // your strongest titles: high in a ranking, high stars, liked
+  const out = [];
+  for (const k of ['movie', 'tv']) {
+    const ids = kindIds(k), n = ids.length;
+    ids.forEach((id, i) => { const m = meta(id); if (m.r && m.r <= 5) return; out.push({id, w: 0.55 * (1 - i / Math.max(1, n)) + 0.35 * ((m.r || 6) / 10) + (m.l ? 0.1 : 0), how: 'ranked'}); });
+  }
+  for (const f of all()) { const m = meta(f.id); if (rankOf(f.id) < 0 && m.r >= 8) out.push({id: f.id, w: 0.3 + m.r / 20 + (m.l ? 0.1 : 0), how: m.l ? 'liked' : 'rated'}); }
+  return out.filter(s => PC[s.id] && PC[s.id].tm && !PC[s.id].none).sort((a, b) => b.w - a.w).slice(0, 20);
+}
+const rcKey = e => `${e.k === 'tv' ? 'tv' : 'movie'}:${e.tm}`;
+function fetchRecs(e) {
+  const k = e.k === 'tv' ? 'tv' : 'movie', key = rcKey(e);
+  if (recBusy.has(key) || recFail.has(key)) return;
+  recBusy.add(key);
+  tmdb(`${k}/${e.tm}/recommendations`, {page: '1'}).then(j => {
+    RC[key] = {at: Date.now(), r: (j.results || []).filter(x => !x.adult).map(x => { const c = compact(x, k); return {tm: c.tm, k: c.k, t: c.t, y: c.y, pp: c.pp, g: c.g, va: c.va, vc: c.vc}; })};
+    rcSave();
+  }, () => recFail.add(key)).then(() => { recBusy.delete(key); recRender(); });
+}
+function recState() {
+  const S = seeds();
+  if (!S.length) {
+    const some = all().some(f => rankOf(f.id) >= 0 || meta(f.id).r >= 8);
+    return {items: [], note: !some ? 'Rank or rate a few titles (or tap “Seen it” and give some stars in the other lists), and recommendations show up here.'
+      : navigator.onLine === false ? "You're offline. Recommendations need an internet connection." : 'Looking up your titles on TMDB first…'};
+  }
+  for (const s of S) { const c = RC[rcKey(PC[s.id])]; if (!c || Date.now() - c.at > WEEK) fetchRecs(PC[s.id]); }
+  const kindSel = $('rKind').value, from = +$('rFrom').value || 0, gw = {};
+  let gmax = 0;
+  for (const s of S) for (const g of PC[s.id].g || []) { gw[g] = (gw[g] || 0) + s.w; gmax = Math.max(gmax, gw[g]); }
+  const cand = new Map();
+  for (const s of S) {
+    const c = RC[rcKey(PC[s.id])]; if (!c) continue;
+    c.r.forEach((x, i) => { const key = x.k + ':' + x.tm; let o = cand.get(key); if (!o) cand.set(key, o = {x, s: 0, by: []}); const add = s.w * (1 - i / 25); o.s += add; o.by.push({id: s.id, add, how: s.how}); });
+  }
+  const items = [];
+  for (const [key, o] of cand) {
+    const x = o.x;
+    if (HIDDEN.has(key) || (kindSel !== 'all' && x.k !== kindSel) || (from && (!x.y || x.y < from)) || listMatch(x)) continue;
+    const aff = gmax && x.g && x.g.length ? x.g.reduce((a, g) => a + (gw[g] || 0) / gmax, 0) / x.g.length : 0.3;
+    const q = x.vc >= 50 ? 0.6 + x.va / 25 : 0.5;
+    o.by.sort((a, b) => b.add - a.add);
+    const names = o.by.slice(0, 2).map(b => byId(b.id)).filter(Boolean).map(f => f.t);
+    items.push({...x, id: filmId(x.t, x.y, x.k), sc: o.s * (0.6 + 0.8 * aff) * q, why: `Because you ${o.by[0].how} ${names.join(' and ')}`});
+  }
+  items.sort((a, b) => b.sc - a.sc);
+  const pending = S.filter(s => !RC[rcKey(PC[s.id])] && !recFail.has(rcKey(PC[s.id]))).length;
+  const note = pending ? `Finding recommendations… ${S.length - pending} of ${S.length} of your favourites checked` : items.length ? ''
+    : recFail.size ? "Couldn't reach TMDB. Tap “For you” to try again." : 'Nothing new with these filters. Try “Any year”.';
+  return {items: items.slice(0, 48), note};
+}
+
+/* ---------- stats ---------- */
+function renderStats() {
+  const fs = all(), rated = fs.filter(f => meta(f.id).r);
+  const counts = Array.from({length: 10}, (_, i) => rated.filter(f => meta(f.id).r === i + 1).length), mx = Math.max(1, ...counts);
+  $('hist').innerHTML = counts.map((c, i) => `<div title="${(i + 1) / 2} stars: ${c}"><small>${c || ''}</small><i style="height:${c / mx * 100}%"></i></div>`).join('');
+  const watched = fs.filter(f => meta(f.id).w || meta(f.id).r || rankOf(f.id) >= 0);
+  const ds = decades().map(d => [d, fs.filter(f => Math.floor((f.y || 0) / 10) * 10 === d).length, watched.filter(f => Math.floor((f.y || 0) / 10) * 10 === d).length]);
+  $('decs').innerHTML = ds.map(([d, n, w]) => `<div class="hrow2"><span>${d}s</span><div class="t"><i style="width:${n ? w / n * 100 : 0}%"></i></div><span class="v">${w}/${n}</span></div>`).join('');
+  const li = (f, i) => `<li><span><b>${i + 1}.</b> ${esc(f.t)}</span><span class="stars">${stars(meta(f.id).r)}</span></li>`;
+  const tf = kindIds('movie').slice(0, 5).map(byId), tt = kindIds('tv').slice(0, 5).map(byId);
+  $('top5').innerHTML = tf.length || tt.length ? tf.map(li).join('') + (tt.length ? `<li class="dim" style="margin-top:8px">TV shows</li>` + tt.map(li).join('') : '') : `<li class="dim">Rank a few films to see your top five.</li>`;
+}
+
+/* ---------- header, tabs, copy, undo, toast ---------- */
+function renderFigs() {
+  const fs = all(), w = fs.filter(f => meta(f.id).w || meta(f.id).r || rankOf(f.id) >= 0).length, rs = fs.map(f => meta(f.id).r).filter(Boolean);
+  const avg = rs.length ? (rs.reduce((a, b) => a + b, 0) / rs.length / 2).toFixed(1) : '–', liked = fs.filter(f => meta(f.id).l).length;
+  $('figs').innerHTML = [[fs.length, fs.some(f => kindOf(f) === 'tv') ? 'titles' : 'films'], [w, 'watched'], [P.order.length, 'ranked'], [avg, 'average stars'], [liked, 'liked']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+}
+function route() {
+  const v = ['ranking', 'films', 'stats', 'discover'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ranking';
+  for (const k of ['ranking', 'films', 'stats', 'discover']) { $('v-' + k).hidden = k !== v; $('t-' + k).toggleAttribute('aria-current', k === v); if (k === v) $('t-' + k).setAttribute('aria-current', 'page'); }
+  render();
+}
+addEventListener('hashchange', route);
+function render() {
+  renderFigs();
+  const dsel = $('fDec'), cur = dsel.value || 'all';
+  dsel.innerHTML = '<option value="all">Any decade</option>' + decades().map(d => `<option value="${d}">${d}s</option>`).join(''); dsel.value = [...dsel.options].some(o => o.value === cur) ? cur : 'all';
+  if (!$('v-ranking').hidden) { renderList(); renderDuel(); }
+  if (!$('v-films').hidden) renderWall();
+  if (!$('v-stats').hidden) renderStats();
+  if (!$('v-discover').hidden) renderDiscover();
+  $('undo').disabled = !undoStack.length;
+  posterStatus();
+}
+$('undo').onclick = () => { const s = undoStack.pop(); if (!s) return; P = JSON.parse(s); save(); render(); toast('Undone'); if (openId && byId(openId)) openDetail(openId); else closeAll(); };
+function rankingText() {
+  const part = k => kindIds(k).map((id, i) => { const f = byId(id), m = meta(id); return `${i + 1}. ${f.t}${f.y ? ' (' + f.y + ')' : ''}${m.r ? ' ' + stars(m.r) : ''}${m.l ? ' ♥' : ''}`; }).join('\n');
+  const tv = part('tv'); return tv ? 'Films\n' + part('movie') + '\n\nTV shows\n' + tv : part('movie');
+}
+$('copy').onclick = async () => {
+  if (!P.order.length) { toast('Rank a film first'); return; }
+  const t = rankingText();
+  try { await navigator.clipboard.writeText(t); toast('Ranking copied'); }
+  catch (e) { $('cText').value = t; $('copier').hidden = false; $('cText').select(); }
+};
+let toastT = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600); }
+
+window.__rr = {get P() { return P; }, H};
+route();
+boot();
+queueAllPosters();
+}
+</script>
+</body>
+</html>
