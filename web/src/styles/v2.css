@@ -1,0 +1,3 @@
+/* v2-only additions, in v1's visual language. */
+.toast{display:flex;align-items:center;gap:12px}
+.toastundo{border:0;background:#2a0a10;color:var(--ink);border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}

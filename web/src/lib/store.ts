@@ -1,0 +1,634 @@
+/**
+ * The app store: v1's global state and functions, as one object the React views subscribe to.
+ * State changes go through change(), which keeps an undo stack, persists only the diff to IndexedDB,
+ * and notifies the views. TMDB lookups, recommendations and lists are cached here too.
+ */
+import { COLLECTIONS } from '../data/catalog';
+import {
+  answerDuel, buildIndex, duelDone, filmId, insertCandidate, isSeen, kindIds, kindOf, kindWord, meta, moveInKind,
+  nextCandidate, poolFor, rankNo, reorderKind, setMeta, startDuel, stars, type Duel, type Index,
+} from './ranking';
+import { recKey, scoreRecs, seeds, type Rec } from './recs';
+import type { Snapshot } from './storage/repository';
+import { Repository } from './storage/repository';
+import { compact, IMG, lookupTitle, tmdb } from './tmdb';
+import type { Kind, Meta, PosterEntry, PosterMode, RankState, RecCacheEntry, Title, TmdbItem } from './types';
+import { emptyState } from './types';
+
+const WEEK = 7 * 864e5;
+const SIZES: Record<string, string> = { sm: 'w154', lg: 'w500' };
+export type Size = 'sm' | 'lg' | undefined;
+
+export interface Source {
+  key: string;
+  name: string;
+  path?: string;
+  k?: Kind;
+  params?: Record<string, string>;
+  col?: { name: string; films: [string, number, string][] };
+}
+export const SOURCES: Source[] = [
+  { key: 'foryou', name: 'For you' },
+  { key: 'trend', name: 'Trending this week', path: 'trending/all/week' },
+  { key: 'popm', name: 'Popular films', path: 'movie/popular', k: 'movie' },
+  { key: 'topm', name: 'Top rated films', path: 'movie/top_rated', k: 'movie' },
+  { key: 'newm', name: 'In cinemas', path: 'movie/now_playing', k: 'movie', params: { region: 'IN' } },
+  { key: 'ind', name: 'Popular Indian films', path: 'discover/movie', k: 'movie', params: { with_origin_country: 'IN', sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
+  { key: 'popt', name: 'Popular TV', path: 'tv/popular', k: 'tv' },
+  { key: 'topt', name: 'Top rated TV', path: 'tv/top_rated', k: 'tv' },
+  ...COLLECTIONS.map((c, i) => ({ key: 'c' + i, name: c.name, col: c })),
+];
+
+export interface ListState {
+  items: TmdbItem[];
+  page: number;
+  pages: number;
+  busy: boolean;
+  err: boolean;
+}
+
+/** Something that can go on the list: a Title, a TMDB item, or a collection row. */
+export interface Candidate {
+  id?: string;
+  t: string;
+  y: number | null;
+  d?: string;
+  k?: Kind | 'tv';
+  tm?: number;
+  pp?: string | null;
+  ov?: string;
+  g?: number[];
+  va?: number;
+  vc?: number;
+}
+
+export class AppStore {
+  state: RankState = emptyState();
+  idx: Index = buildIndex(this.state);
+  undoStack: string[] = [];
+  duel: Duel | null = null;
+  skip = new Set<string>();
+  rkKind: Kind = 'movie';
+  posters: Record<string, PosterEntry> = {};
+  recs: Record<string, RecCacheEntry> = {};
+  hidden = new Set<string>();
+  posterMode: PosterMode = 'real';
+  saveStatus = 'Loading your list…';
+  toastMsg: { text: string; id: number; undo: boolean } | null = null;
+  ready = false;
+  version = 0;
+  lists = new Map<string, ListState>();
+  private repo: Repository | null = null;
+  private writing: Promise<void> = Promise.resolve();
+  private listeners = new Set<() => void>();
+  private emitQueued = false;
+  private toastTimer: ReturnType<typeof setTimeout> | undefined;
+  /** poster lookups */
+  readonly lk = { wait: new Map<string, Candidate>(), busy: new Set<string>(), failed: new Set<string>(), seen: new Set<string>(), timer: undefined as ReturnType<typeof setTimeout> | undefined };
+  private recBusy = new Set<string>();
+  recFail = new Set<string>();
+  private dirBusy = new Set<string>();
+  imgDone = new Set<string>();
+
+  /* ---------------- plumbing ---------------- */
+  subscribe = (fn: () => void): (() => void) => {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  };
+  getVersion = (): number => this.version;
+  emit(): void {
+    this.version++;
+    this.listeners.forEach((fn) => fn());
+  }
+  /** Batch many async updates (poster lookups) into one render. */
+  emitSoon(): void {
+    if (this.emitQueued) return;
+    this.emitQueued = true;
+    setTimeout(() => {
+      this.emitQueued = false;
+      this.emit();
+    }, 30);
+  }
+
+  async init(repo?: Repository | null): Promise<void> {
+    try {
+      this.repo = repo === undefined ? await Repository.open() : repo;
+      if (this.repo) this.applySnapshot(await this.repo.load());
+      this.saveStatus = Object.keys(this.state.m).length || this.state.order.length ? 'Saved in this browser' : 'Nothing rated yet';
+    } catch {
+      this.repo = null;
+      this.saveStatus = 'Storage unavailable: changes last until you close the tab';
+    }
+    this.ready = true;
+    this.emit();
+    this.queueAllPosters();
+  }
+
+  private applySnapshot(s: Snapshot): void {
+    this.state = s.state;
+    this.idx = buildIndex(this.state);
+    this.posters = s.posters;
+    this.recs = s.recs;
+    this.hidden = new Set(s.hidden);
+    this.posterMode = s.posterMode;
+  }
+
+  /** Mutate a copy of the state; the result is persisted (diff only), undoable, and announced. */
+  change(fn: (draft: RankState, idx: Index) => void, label?: string): void {
+    const prev = this.state;
+    this.undoStack.push(JSON.stringify(prev));
+    if (this.undoStack.length > 40) this.undoStack.shift();
+    const draft: RankState = structuredClone(prev);
+    fn(draft, buildIndex(draft));
+    const idx = buildIndex(draft);
+    draft.order = draft.order.filter((id) => idx.map.has(id));
+    this.state = draft;
+    this.idx = idx;
+    this.persist(prev, draft);
+    if (label) this.toast(label, true);
+    this.emit();
+  }
+
+  private persist(prev: RankState, next: RankState): void {
+    if (!this.repo) return;
+    const repo = this.repo;
+    this.writing = this.writing
+      .then(() => repo.saveState(prev, next))
+      .then(
+        () => {
+          this.saveStatus = 'Saved in this browser';
+        },
+        () => {
+          this.saveStatus = "Couldn't save: storage is full or blocked";
+          this.emitSoon();
+        },
+      );
+  }
+
+  undo(): void {
+    const s = this.undoStack.pop();
+    if (!s) return;
+    const prev = this.state;
+    this.state = JSON.parse(s);
+    this.idx = buildIndex(this.state);
+    this.persist(prev, this.state);
+    this.toast('Undone', false);
+    this.emit();
+  }
+
+  toast(text: string, undo = false): void {
+    this.toastMsg = { text, id: Date.now(), undo };
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.toastMsg = null;
+      this.emit();
+    }, undo ? 4000 : 2600);
+    this.emitSoon();
+  }
+
+  /* ---------------- reading ---------------- */
+  byId = (id: string): Title | undefined => this.idx.map.get(id);
+  meta = (id: string): Meta => meta(this.state, id);
+  rankOf = (id: string): number => this.state.order.indexOf(id);
+  rankNo = (id: string): number => rankNo(this.state, this.idx, id);
+  kindIds = (k: Kind): string[] => kindIds(this.state, this.idx, k);
+  isSeen = (id: string): boolean => isSeen(this.state, id);
+  hasTv = (): boolean => this.idx.list.some((f) => kindOf(f) === 'tv');
+
+  /** The title on the list that is this candidate (same id, or the same TMDB title). */
+  listMatch(c: Candidate): Title | undefined {
+    const k: Kind = c.k === 'tv' ? 'tv' : 'movie';
+    const byId = this.idx.map.get(c.id || filmId(c.t, c.y, k));
+    if (byId) return byId;
+    if (!c.tm) return undefined;
+    return this.idx.list.find((f) => (f.tm === c.tm && kindOf(f) === k) || (this.posters[f.id]?.tm === c.tm && (this.posters[f.id].k || 'movie') === k));
+  }
+
+  /* ---------------- the duel ---------------- */
+  /** Make sure there is a valid duel (or none when everything is ranked). Does not notify. */
+  ensureDuel(): Duel | null {
+    let d = this.duel;
+    const ranked = new Set(this.state.order);
+    if (d && (!this.idx.map.has(d.cand) || ranked.has(d.cand))) d = null;
+    if (d && d.pool.some((x) => !ranked.has(x))) d = startDuel(this.state, this.idx, d.cand, d.seen);
+    if (!d) {
+      const c = nextCandidate(this.state, this.idx, this.skip, this.rkKind);
+      d = c ? startDuel(this.state, this.idx, c.id, !!(this.meta(c.id).w || this.meta(c.id).r)) : null;
+    }
+    this.duel = d;
+    return d;
+  }
+  private restartDuel(seen: boolean): void {
+    if (!this.duel) return;
+    this.duel = startDuel(this.state, this.idx, this.duel.cand, seen);
+    if (!this.duel.pool.length) this.insertCand();
+    else this.emit();
+  }
+  duelSeen(): void {
+    this.restartDuel(true);
+  }
+  duelRate(r: number): void {
+    const d = this.duel;
+    if (!d) return;
+    this.change((s) => setMeta(s, d.cand, { r, w: true }));
+    this.restartDuel(true);
+  }
+  duelSkip(): void {
+    if (!this.duel) return;
+    this.skip.add(this.duel.cand);
+    this.duel = null;
+    this.emit();
+  }
+  duelPick(candWins: boolean): void {
+    if (!this.duel) return;
+    this.duel = answerDuel(this.duel, candWins);
+    if (duelDone(this.duel)) this.insertCand();
+    else this.emit();
+  }
+  insertCand(): void {
+    const d = this.duel;
+    if (!d) return;
+    const f = this.byId(d.cand);
+    if (!f) return;
+    let no = 0;
+    this.change((s, idx) => {
+      no = insertCandidate(s, idx, d);
+    });
+    this.duel = null;
+    this.toast(`Ranked ${f.t} at #${no} of your ${kindWord(kindOf(f), 2)}`, true);
+    this.emit();
+  }
+  rankIt(id: string): void {
+    const f = this.byId(id);
+    if (!f) return;
+    this.rkKind = kindOf(f);
+    this.skip.delete(id);
+    this.duel = startDuel(this.state, this.idx, id, true);
+    if (!this.duel.pool.length) this.insertCand();
+    else this.emit();
+  }
+  setRkKind(k: Kind): void {
+    this.rkKind = k;
+    if (this.duel && !this.duel.steps && kindOf(this.byId(this.duel.cand)) !== k) this.duel = null;
+    this.emit();
+  }
+  move(id: string, delta: -1 | 1): void {
+    this.change((s, idx) => {
+      moveInKind(s, idx, id, delta);
+    });
+  }
+  unrank(id: string): void {
+    const f = this.byId(id);
+    this.change((s) => {
+      const i = s.order.indexOf(id);
+      if (i >= 0) s.order.splice(i, 1);
+    }, f ? `${f.t} taken out of the ranking` : undefined);
+  }
+  reorder(k: Kind, ids: string[]): void {
+    if (ids.join() === this.kindIds(k).join()) return;
+    this.change((s, idx) => reorderKind(s, idx, k, ids));
+  }
+  poolSize = (id: string): number => poolFor(this.state, this.idx, id).length;
+
+  /* ---------------- per-title actions ---------------- */
+  rate(id: string, r: number, label?: string): void {
+    this.change((s) => setMeta(s, id, { r, w: true }), label);
+  }
+  toggleLike(id: string): void {
+    this.change((s) => setMeta(s, id, { l: !meta(s, id).l, w: true }));
+  }
+  toggleWatched(id: string): boolean {
+    const on = !this.isSeen(id);
+    if (!on && (this.meta(id).r || this.rankOf(id) >= 0)) {
+      this.toast('Rated or ranked titles count as watched');
+      return false;
+    }
+    this.change((s) => setMeta(s, id, { w: on }));
+    return true;
+  }
+  setNote(id: string, n: string): void {
+    this.change((s) => setMeta(s, id, { n: n.trim() ? n : '' }));
+  }
+  deleteTitle(id: string): void {
+    const f = this.byId(id);
+    if (!f) return;
+    this.change((s) => {
+      if (s.custom.some((c) => c.id === id)) s.custom = s.custom.filter((c) => c.id !== id);
+      else s.removed.push(id);
+      delete s.m[id];
+    }, `Deleted ${f.t}. Undo brings it back.`);
+  }
+
+  /** Add titles in ONE change() so one Undo takes them all back. TMDB items fill the poster cache. */
+  addFilms(list: Candidate[], label?: string, seen = false): number {
+    const have = new Set(this.idx.list.map((f) => f.id));
+    const fresh: (Candidate & { id: string })[] = [];
+    for (const f of list) {
+      if (this.listMatch(f)) continue;
+      const id = filmId(f.t, f.y, f.k);
+      if (!have.has(id)) {
+        have.add(id);
+        fresh.push({ ...f, id });
+      }
+    }
+    if (!fresh.length) return 0;
+    const seeded: Record<string, PosterEntry> = {};
+    for (const f of fresh) {
+      if (f.tm && !this.posters[f.id]?.lock) {
+        seeded[f.id] = { tm: f.tm, k: f.k === 'tv' ? 'tv' : 'movie', pp: f.pp || null, ov: f.ov, g: f.g || [], va: f.va || 0 };
+        this.posters[f.id] = seeded[f.id];
+      }
+    }
+    void this.repo?.putPosters(seeded);
+    this.change((s) => {
+      for (const f of fresh) {
+        if (s.removed.includes(f.id)) s.removed = s.removed.filter((r) => r !== f.id);
+        else {
+          const c: Title = { id: f.id, t: f.t, y: f.y || null, d: f.d || '' };
+          if (f.k === 'tv') c.k = 'tv';
+          if (f.tm) c.tm = f.tm;
+          s.custom.push(c);
+        }
+        if (seen) setMeta(s, f.id, { w: true });
+      }
+    }, label || (fresh.length === 1 ? `Added ${fresh[0].t}` : `Added ${fresh.length} titles`));
+    return fresh.length;
+  }
+  seenOrAdd(f: Candidate, seen: boolean): void {
+    const on = this.listMatch(f);
+    if (on) {
+      if (seen && !(this.meta(on.id).w || this.meta(on.id).r)) this.change((s) => setMeta(s, on.id, { w: true }), `Marked ${on.t} as seen`);
+      else this.toast(`${on.t} is already on your list`);
+      return;
+    }
+    this.addFilms([f], seen ? `Added ${f.t} as seen` : `Added ${f.t}`, seen);
+  }
+  addManual(t: string, y: number | null, d: string, k: Kind): string | null {
+    const id = filmId(t, y, k);
+    if (this.idx.map.has(id)) {
+      this.toast('That title is already on your list');
+      return null;
+    }
+    if (this.state.removed.includes(id)) this.change((s) => void (s.removed = s.removed.filter((r) => r !== id)), `${t} is back on your list`);
+    else this.change((s) => void s.custom.push(k === 'tv' ? { id, t, y, d, k } : { id, t, y, d }), `Added ${t}`);
+    return id;
+  }
+
+  /* ---------------- posters & TMDB data ---------------- */
+  posterSrc(id: string, size?: Size): string | null {
+    const e = this.posters[id];
+    if (this.posterMode !== 'real' || !e || e.pin === 'drawn') return null;
+    if (e.pin) return e.pin;
+    return e.pp ? IMG + (SIZES[size || ''] || 'w342') + e.pp : null;
+  }
+  private needsLookup(id: string): boolean {
+    const e = this.posters[id];
+    if (!e) return true;
+    if (e.tm) return e.ov === undefined;
+    if (e.none) return !(Date.now() - (e.at || 0) < WEEK);
+    return true;
+  }
+  wantPoster(f: Candidate & { id: string }): void {
+    const L = this.lk;
+    L.seen.add(f.id);
+    if (!this.needsLookup(f.id) || L.wait.has(f.id) || L.busy.has(f.id) || L.failed.has(f.id)) return;
+    L.wait.set(f.id, f);
+    clearTimeout(L.timer);
+    L.timer = setTimeout(() => this.flushLookups(), 60);
+  }
+  queueAllPosters(): void {
+    for (const f of this.idx.list) this.wantPoster(f);
+  }
+  private flushLookups(): void {
+    const L = this.lk;
+    const fs = [...L.wait.values()];
+    L.wait.clear();
+    for (const f of fs) {
+      L.busy.add(f.id!);
+      lookupTitle(f).then(
+        (c) => this.lookupDone(f.id!, c, false),
+        (e) => this.lookupDone(f.id!, null, !(e && e.status === 404)),
+      );
+    }
+    this.emitSoon();
+  }
+  private lookupDone(id: string, c: TmdbItem | null, failed: boolean): void {
+    const L = this.lk;
+    L.busy.delete(id);
+    if (failed) L.failed.add(id); // network trouble: retried later, never cached as "none"
+    else {
+      const old = this.posters[id] || {};
+      const keep: PosterEntry = {};
+      if (old.pin) keep.pin = old.pin;
+      if (old.lock) keep.lock = true;
+      this.posters[id] = c
+        ? { tm: c.tm, k: c.k, pp: c.pp, ov: c.ov || '', g: c.g, va: c.va, ...keep }
+        : { none: true, at: Date.now(), ...keep };
+      void this.repo?.putPoster(id, this.posters[id]);
+    }
+    this.emitSoon();
+  }
+  posterProgress(): { loaded: number; total: number; active: boolean } {
+    const L = this.lk;
+    const ids = new Set([...L.seen, ...this.idx.list.map((f) => f.id)]);
+    let loaded = 0;
+    for (const id of ids) if (this.posters[id]?.pp || this.posters[id]?.pin) loaded++;
+    return { loaded, total: ids.size, active: L.wait.size + L.busy.size > 0 };
+  }
+  setPosterMode(mode: PosterMode): void {
+    this.posterMode = mode;
+    void this.repo?.setPosterMode(mode);
+    this.emit();
+  }
+  refreshPosters(): void {
+    const drop = Object.keys(this.posters).filter((id) => !this.posters[id]?.lock);
+    for (const id of drop) delete this.posters[id];
+    void this.repo?.deletePosters(drop);
+    this.lk.failed.clear();
+    this.queueAllPosters();
+    this.toast(this.posterMode === 'real' ? 'Reloading posters from TMDB' : 'Reloading data from TMDB. Switch to Real to see posters.');
+    this.emit();
+  }
+  pinPoster(id: string, entry: PosterEntry, msg: string): void {
+    this.posters[id] = entry;
+    void this.repo?.putPoster(id, entry);
+    this.lk.failed.delete(id);
+    this.toast(msg);
+    this.emit();
+  }
+  unpinPoster(id: string): void {
+    delete this.posters[id];
+    void this.repo?.deletePosters([id]);
+    this.lk.failed.delete(id);
+    const f = this.byId(id);
+    if (f) this.wantPoster(f);
+    this.toast('Back to automatic');
+    this.emit();
+  }
+  /** Fill a missing director/creator once, straight onto the saved title (no undo step). */
+  fillDirector(id: string): void {
+    const e = this.posters[id];
+    const c = this.state.custom.find((x) => x.id === id);
+    if (!c || c.d || !e?.tm || this.dirBusy.has(id)) return;
+    this.dirBusy.add(id);
+    const k = e.k === 'tv' ? 'tv' : 'movie';
+    tmdb(`${k}/${e.tm}`, k === 'movie' ? { append_to_response: 'credits' } : {}, true).then(
+      (j) => {
+        const d =
+          k === 'tv'
+            ? (j.created_by || []).map((x: { name: string }) => x.name).slice(0, 2).join(', ')
+            : ((j.credits && j.credits.crew) || []).filter((x: { job: string }) => x.job === 'Director').map((x: { name: string }) => x.name).slice(0, 2).join(', ');
+        if (!d) return;
+        const prev = this.state;
+        const next = structuredClone(prev);
+        const cc = next.custom.find((x) => x.id === id);
+        if (!cc || cc.d) return;
+        cc.d = d;
+        this.state = next;
+        this.idx = buildIndex(next);
+        this.persist(prev, next);
+        this.emitSoon();
+      },
+      () => this.dirBusy.delete(id),
+    );
+  }
+
+  /* ---------------- discover ---------------- */
+  loadList(src: Source): ListState {
+    let L = this.lists.get(src.key);
+    if (!L) {
+      L = { items: [], page: 0, pages: 1, busy: false, err: false };
+      this.lists.set(src.key, L);
+    }
+    if (L.busy || L.page >= L.pages || !src.path) return L;
+    const ls = L;
+    ls.busy = true;
+    ls.err = false;
+    tmdb(src.path, { page: ls.page + 1, ...(src.params || {}) }, true)
+      .then(
+        (j) => {
+          const have = new Set(ls.items.map((x) => x.k + x.tm));
+          for (const r of j.results || []) {
+            if (!src.k && r.media_type !== 'movie' && r.media_type !== 'tv') continue;
+            const c = compact(r, src.k);
+            if (c.t && !have.has(c.k + c.tm)) {
+              have.add(c.k + c.tm);
+              ls.items.push(c);
+            }
+          }
+          ls.page = j.page || ls.page + 1;
+          ls.pages = Math.min(j.total_pages || 1, 25);
+        },
+        () => {
+          ls.err = true;
+        },
+      )
+      .then(() => {
+        ls.busy = false;
+        this.emitSoon();
+      });
+    return ls;
+  }
+  retryList(key: string): void {
+    const L = this.lists.get(key);
+    if (L && L.err && !L.items.length) this.lists.delete(key);
+  }
+
+  recState(kind: 'all' | Kind, from: number): { items: Rec[]; note: string } {
+    const S = seeds(this.state, this.idx, this.posters);
+    if (!S.length) {
+      const some = this.idx.list.some((f) => this.rankOf(f.id) >= 0 || (this.meta(f.id).r || 0) >= 8);
+      return {
+        items: [],
+        note: !some
+          ? 'Rank or rate a few titles (or tap “Seen it” and give some stars in the other lists), and recommendations show up here.'
+          : typeof navigator !== 'undefined' && navigator.onLine === false
+            ? "You're offline. Recommendations need an internet connection."
+            : 'Looking up your titles on TMDB first…',
+      };
+    }
+    for (const s of S) {
+      const c = this.recs[recKey(this.posters[s.id])];
+      if (!c || Date.now() - c.at > WEEK) this.fetchRecs(this.posters[s.id]);
+    }
+    const items = scoreRecs({
+      seeds: S, posters: this.posters, recs: this.recs, hidden: this.hidden, kind, from,
+      onList: (x) => !!this.listMatch(x), titleOf: (id) => this.byId(id)?.t, idOf: (x) => filmId(x.t, x.y, x.k),
+    });
+    const pending = S.filter((s) => !this.recs[recKey(this.posters[s.id])] && !this.recFail.has(recKey(this.posters[s.id]))).length;
+    const note = pending
+      ? `Finding recommendations… ${S.length - pending} of ${S.length} of your favourites checked`
+      : items.length ? '' : this.recFail.size ? "Couldn't reach TMDB. Tap “For you” to try again." : 'Nothing new with these filters. Try “Any year”.';
+    return { items, note };
+  }
+  private fetchRecs(e: PosterEntry): void {
+    const k = e.k === 'tv' ? 'tv' : 'movie';
+    const key = recKey(e);
+    if (this.recBusy.has(key) || this.recFail.has(key)) return;
+    this.recBusy.add(key);
+    tmdb(`${k}/${e.tm}/recommendations`, { page: 1 })
+      .then(
+        (j) => {
+          const entry: RecCacheEntry = {
+            at: Date.now(),
+            r: (j.results || []).filter((x: { adult?: boolean }) => !x.adult).map((x: unknown) => {
+              const c = compact(x, k);
+              delete c.ov;
+              return c;
+            }),
+          };
+          this.recs[key] = entry;
+          void this.repo?.putRecs(key, entry);
+        },
+        () => this.recFail.add(key),
+      )
+      .then(() => {
+        this.recBusy.delete(key);
+        this.emitSoon();
+      });
+  }
+  hide(x: { k: Kind; tm: number; t: string }): void {
+    const key = x.k + ':' + x.tm;
+    this.hidden.add(key);
+    void this.repo?.addHidden(key);
+    this.toast(`${x.t} won't be suggested again`);
+    this.emit();
+  }
+
+  /* ---------------- import / export ---------------- */
+  async importSnapshot(s: Snapshot): Promise<void> {
+    if (this.repo) await this.repo.replaceAll(s);
+    this.applySnapshot(s);
+    this.undoStack = [];
+    this.duel = null;
+    this.skip.clear();
+    this.lk.failed.clear();
+    this.saveStatus = 'Saved in this browser';
+    this.toast(`Imported ${s.state.order.length} ranked and ${Object.keys(s.state.m).length} rated or watched titles`);
+    this.emit();
+    this.queueAllPosters();
+  }
+  exportData(): unknown {
+    return {
+      format: 'reelrank-export', version: 1, app: 'reel-rank-v2', exportedAt: new Date().toISOString(),
+      data: {
+        'reelrank-v1': this.state, 'reelrank-tmdb-v1': this.posters, 'reelrank-recs-v1': this.recs,
+        'reelrank-hidden-v1': [...this.hidden], 'reelrank-poster-mode': this.posterMode,
+      },
+    };
+  }
+  rankingText(): string {
+    const part = (k: Kind) =>
+      this.kindIds(k)
+        .map((id, i) => {
+          const f = this.byId(id)!;
+          const m = this.meta(id);
+          return `${i + 1}. ${f.t}${f.y ? ' (' + f.y + ')' : ''}${m.r ? ' ' + stars(m.r) : ''}${m.l ? ' ♥' : ''}`;
+        })
+        .join('\n');
+    const tv = part('tv');
+    return tv ? 'Films\n' + part('movie') + '\n\nTV shows\n' + tv : part('movie');
+  }
+}
+
+export const store = new AppStore();
