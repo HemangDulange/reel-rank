@@ -1,0 +1,1802 @@
+[
+{
+"Name": "Parasite",
+"Year": 2019,
+"truth": 496243,
+"kind": "hard"
+},
+{
+"Name": "Parasite",
+"Year": 1982,
+"truth": 27813,
+"kind": "hard"
+},
+{
+"Name": "Oldboy",
+"Year": 2003,
+"truth": 670,
+"kind": "hard"
+},
+{
+"Name": "Oldboy",
+"Year": 2013,
+"truth": 87516,
+"kind": "hard"
+},
+{
+"Name": "Breathless",
+"Year": 1960,
+"truth": 269,
+"kind": "hard"
+},
+{
+"Name": "Breathless",
+"Year": 1983,
+"truth": 31417,
+"kind": "hard"
+},
+{
+"Name": "Crash",
+"Year": 2004,
+"truth": 1640,
+"kind": "hard"
+},
+{
+"Name": "Crash",
+"Year": 1996,
+"truth": 884,
+"kind": "hard"
+},
+{
+"Name": "The Thing",
+"Year": 1982,
+"truth": 1091,
+"kind": "hard"
+},
+{
+"Name": "The Thing",
+"Year": 2011,
+"truth": 60935,
+"kind": "hard"
+},
+{
+"Name": "The Thing from Another World",
+"Year": 1951,
+"truth": 10785,
+"kind": "hard"
+},
+{
+"Name": "Dune",
+"Year": 2021,
+"truth": 438631,
+"kind": "hard"
+},
+{
+"Name": "Dune",
+"Year": 1984,
+"truth": 841,
+"kind": "hard"
+},
+{
+"Name": "Dune: Part Two",
+"Year": 2024,
+"truth": 693134,
+"kind": "hard"
+},
+{
+"Name": "A Star Is Born",
+"Year": 2018,
+"truth": 332562,
+"kind": "hard"
+},
+{
+"Name": "A Star Is Born",
+"Year": 1954,
+"truth": 3111,
+"kind": "hard"
+},
+{
+"Name": "A Star Is Born",
+"Year": 1937,
+"truth": 22692,
+"kind": "hard"
+},
+{
+"Name": "Ocean's Eleven",
+"Year": 1960,
+"truth": 299,
+"kind": "hard"
+},
+{
+"Name": "Ocean's Eleven",
+"Year": 2001,
+"truth": 161,
+"kind": "hard"
+},
+{
+"Name": "Psycho",
+"Year": 1960,
+"truth": 539,
+"kind": "hard"
+},
+{
+"Name": "Psycho",
+"Year": 1998,
+"truth": 11252,
+"kind": "hard"
+},
+{
+"Name": "Scarface",
+"Year": 1932,
+"truth": 877,
+"kind": "hard"
+},
+{
+"Name": "Scarface",
+"Year": 1983,
+"truth": 111,
+"kind": "hard"
+},
+{
+"Name": "True Grit",
+"Year": 1969,
+"truth": 17529,
+"kind": "hard"
+},
+{
+"Name": "True Grit",
+"Year": 2010,
+"truth": 44264,
+"kind": "hard"
+},
+{
+"Name": "Little Women",
+"Year": 2019,
+"truth": 331482,
+"kind": "hard"
+},
+{
+"Name": "Little Women",
+"Year": 1994,
+"truth": 9587,
+"kind": "hard"
+},
+{
+"Name": "West Side Story",
+"Year": 2021,
+"truth": 511809,
+"kind": "hard"
+},
+{
+"Name": "West Side Story",
+"Year": 1961,
+"truth": 1725,
+"kind": "hard"
+},
+{
+"Name": "Suspiria",
+"Year": 1977,
+"truth": 11906,
+"kind": "hard"
+},
+{
+"Name": "Suspiria",
+"Year": 2018,
+"truth": 361292,
+"kind": "hard"
+},
+{
+"Name": "Halloween",
+"Year": 1978,
+"truth": 948,
+"kind": "hard"
+},
+{
+"Name": "Halloween",
+"Year": 2018,
+"truth": 424139,
+"kind": "hard"
+},
+{
+"Name": "King Kong",
+"Year": 1976,
+"truth": 10730,
+"kind": "hard"
+},
+{
+"Name": "King Kong",
+"Year": 2005,
+"truth": 254,
+"kind": "hard"
+},
+{
+"Name": "Cape Fear",
+"Year": 1962,
+"truth": 11349,
+"kind": "hard"
+},
+{
+"Name": "The Fly",
+"Year": 1986,
+"truth": 9426,
+"kind": "hard"
+},
+{
+"Name": "The Fly",
+"Year": 1958,
+"truth": 11815,
+"kind": "hard"
+},
+{
+"Name": "Funny Games",
+"Year": 2007,
+"truth": 8461,
+"kind": "hard"
+},
+{
+"Name": "Funny Games",
+"Year": 1997,
+"truth": 10234,
+"kind": "hard"
+},
+{
+"Name": "Solaris",
+"Year": 1972,
+"truth": 593,
+"kind": "hard"
+},
+{
+"Name": "Solaris",
+"Year": 2002,
+"truth": 2103,
+"kind": "hard"
+},
+{
+"Name": "Insomnia",
+"Year": 1997,
+"truth": 12172,
+"kind": "hard"
+},
+{
+"Name": "Insomnia",
+"Year": 2002,
+"truth": 320,
+"kind": "hard"
+},
+{
+"Name": "Let the Right One In",
+"Year": 2008,
+"truth": 13310,
+"kind": "hard"
+},
+{
+"Name": "Let Me In",
+"Year": 2010,
+"truth": 41402,
+"kind": "hard"
+},
+{
+"Name": "Infernal Affairs",
+"Year": 2002,
+"truth": 10775,
+"kind": "hard"
+},
+{
+"Name": "The Wages of Fear",
+"Year": 1953,
+"truth": 204,
+"kind": "hard"
+},
+{
+"Name": "Heat",
+"Year": 1995,
+"truth": 949,
+"kind": "hard"
+},
+{
+"Name": "Heat",
+"Year": 1986,
+"truth": 13964,
+"kind": "hard"
+},
+{
+"Name": "Alien",
+"Year": 1979,
+"truth": 348,
+"kind": "hard"
+},
+{
+"Name": "Aliens",
+"Year": 1986,
+"truth": 679,
+"kind": "hard"
+},
+{
+"Name": "Alien³",
+"Year": 1992,
+"truth": 8077,
+"kind": "hard"
+},
+{
+"Name": "Låt den rätte komma in",
+"Year": 2008,
+"truth": 13310,
+"kind": "hard"
+},
+{
+"Name": "Nuovo Cinema Paradiso",
+"Year": 1988,
+"truth": 11216,
+"kind": "hard"
+},
+{
+"Name": "La vita è bella",
+"Year": 1997,
+"truth": 637,
+"kind": "hard"
+},
+{
+"Name": "Cidade de Deus",
+"Year": 2002,
+"truth": 598,
+"kind": "hard"
+},
+{
+"Name": "Das Leben der Anderen",
+"Year": 2006,
+"truth": 582,
+"kind": "hard"
+},
+{
+"Name": "Der Untergang",
+"Year": 2004,
+"truth": 613,
+"kind": "hard"
+},
+{
+"Name": "Lola rennt",
+"Year": 1998,
+"truth": 104,
+"kind": "hard"
+},
+{
+"Name": "Smultronstället",
+"Year": 1957,
+"truth": 614,
+"kind": "hard"
+},
+{
+"Name": "Det sjunde inseglet",
+"Year": 1957,
+"truth": 490,
+"kind": "hard"
+},
+{
+"Name": "Иди и смотри",
+"Year": 1985,
+"truth": 25237,
+"kind": "hard"
+},
+{
+"Name": "千と千尋の神隠し",
+"Year": 2001,
+"truth": 129,
+"kind": "hard"
+},
+{
+"Name": "기생충",
+"Year": 2019,
+"truth": 496243,
+"kind": "hard"
+},
+{
+"Name": "Le Fabuleux Destin d'Amélie Poulain",
+"Year": 2001,
+"truth": 194,
+"kind": "hard"
+},
+{
+"Name": "El laberinto del fauno",
+"Year": 2006,
+"truth": 1417,
+"kind": "hard"
+},
+{
+"Name": "Les Quatre Cents Coups",
+"Year": 1959,
+"truth": 147,
+"kind": "hard"
+},
+{
+"Name": "À bout de souffle",
+"Year": 1960,
+"truth": 269,
+"kind": "hard"
+},
+{
+"Name": "Intouchables",
+"Year": 2011,
+"truth": 77338,
+"kind": "hard"
+},
+{
+"Name": "Le Salaire de la peur",
+"Year": 1953,
+"truth": 204,
+"kind": "hard"
+},
+{
+"Name": "Kuolleet lehdet",
+"Year": 2023,
+"truth": 986280,
+"kind": "hard"
+},
+{
+"Name": "Drive My Car",
+"Year": 2022,
+"truth": 758866,
+"kind": "hard"
+},
+{
+"Name": "Burning",
+"Year": 2019,
+"truth": 491584,
+"kind": "hard"
+},
+{
+"Name": "Shoplifters",
+"Year": 2019,
+"truth": 505192,
+"kind": "hard"
+},
+{
+"Name": "The Zone of Interest",
+"Year": 2024,
+"truth": 467244,
+"kind": "hard"
+},
+{
+"Name": "Fallen Leaves",
+"Year": 2024,
+"truth": 986280,
+"kind": "hard"
+},
+{
+"Name": "The Handmaiden",
+"Year": null,
+"truth": 290098,
+"kind": "hard"
+},
+{
+"Name": "Memories of Murder",
+"Year": null,
+"truth": 11423,
+"kind": "hard"
+},
+{
+"Name": "Train to Busan",
+"Year": null,
+"truth": 396535,
+"kind": "hard"
+},
+{
+"Name": "Come and See",
+"Year": null,
+"truth": 25237,
+"kind": "hard"
+},
+{
+"Name": "Halloween",
+"Year": null,
+"truth": 948,
+"kind": "hard"
+},
+{
+"Name": "Scarface",
+"Year": null,
+"truth": 111,
+"kind": "hard"
+},
+{
+"Name": "Amores Perros",
+"Year": 2000,
+"truth": 55,
+"kind": "hard"
+},
+{
+"Name": "Y Tu Mama Tambien",
+"Year": 2001,
+"truth": 1391,
+"kind": "hard"
+},
+{
+"Name": "A Separation",
+"Year": 2011,
+"truth": 60243,
+"kind": "hard"
+},
+{
+"Name": "Ran",
+"Year": 1985,
+"truth": 11645,
+"kind": "hard"
+},
+{
+"Name": "AKIRA",
+"Year": 1988,
+"truth": 149,
+"kind": "hard"
+},
+{
+"Name": "Wild Strawberries",
+"Year": 1957,
+"truth": 614,
+"kind": "hard"
+},
+{
+"Name": "Parasite Island",
+"Year": 2021,
+"truth": null,
+"kind": "hard"
+},
+{
+"Name": "Dune Messiah Fan Edit",
+"Year": 2022,
+"truth": null,
+"kind": "hard"
+},
+{
+"Name": "The Godfather Rehearsal Tapes",
+"Year": 2020,
+"truth": null,
+"kind": "hard"
+},
+{
+"Name": "My Cousin's Wedding",
+"Year": 2015,
+"truth": null,
+"kind": "hard"
+},
+{
+"Name": "Alien Abduction Diaries",
+"Year": 2019,
+"truth": null,
+"kind": "hard"
+},
+{
+"Name": "Untitled Short Film",
+"Year": null,
+"truth": null,
+"kind": "hard"
+},
+{
+"Name": "Heat Wave in Ahmedabad",
+"Year": 2024,
+"truth": null,
+"kind": "hard"
+},
+{
+"Name": "Scarface: The Musical",
+"Year": 2023,
+"truth": null,
+"kind": "hard"
+},
+{
+"Name": "Swades",
+"Year": 2004,
+"truth": 15774,
+"kind": "catalogue"
+},
+{
+"Name": "mother!",
+"Year": 2017,
+"truth": 381283,
+"kind": "catalogue"
+},
+{
+"Name": "Nomadland",
+"Year": 2020,
+"truth": 581734,
+"kind": "catalogue"
+},
+{
+"Name": "Anbe Sivam",
+"Year": 2003,
+"truth": 26910,
+"kind": "catalogue"
+},
+{
+"Name": "Jurassic Park",
+"Year": 1993,
+"truth": 329,
+"kind": "catalogue"
+},
+{
+"Name": "Taken 3",
+"Year": 2014,
+"truth": 260346,
+"kind": "catalogue"
+},
+{
+"Name": "Jaws",
+"Year": 1975,
+"truth": 578,
+"kind": "catalogue"
+},
+{
+"Name": "Oliver!",
+"Year": 1968,
+"truth": 17917,
+"kind": "catalogue"
+},
+{
+"Name": "Pocahontas",
+"Year": 1995,
+"truth": 10530,
+"kind": "catalogue"
+},
+{
+"Name": "Ready Player One",
+"Year": 2018,
+"truth": 333339,
+"kind": "catalogue"
+},
+{
+"Name": "Now You See Me 2",
+"Year": 2016,
+"truth": 291805,
+"kind": "catalogue"
+},
+{
+"Name": "Incredibles 2",
+"Year": 2018,
+"truth": 260513,
+"kind": "catalogue"
+},
+{
+"Name": "Space Jam",
+"Year": 1995,
+"truth": 2300,
+"kind": "catalogue"
+},
+{
+"Name": "Guide",
+"Year": 1965,
+"truth": 80484,
+"kind": "catalogue"
+},
+{
+"Name": "Me Before You",
+"Year": 2016,
+"truth": 296096,
+"kind": "catalogue"
+},
+{
+"Name": "Metropolis",
+"Year": 1927,
+"truth": 19,
+"kind": "catalogue"
+},
+{
+"Name": "X-Men: Days of Future Past",
+"Year": 2014,
+"truth": 127585,
+"kind": "catalogue"
+},
+{
+"Name": "Maleficent",
+"Year": 2014,
+"truth": 102651,
+"kind": "catalogue"
+},
+{
+"Name": "Baby Driver",
+"Year": 2017,
+"truth": 339403,
+"kind": "catalogue"
+},
+{
+"Name": "Bullet Train",
+"Year": 2022,
+"truth": 718930,
+"kind": "catalogue"
+},
+{
+"Name": "The Italian Job",
+"Year": 2003,
+"truth": 9654,
+"kind": "catalogue"
+},
+{
+"Name": "Coraline",
+"Year": 2009,
+"truth": 14836,
+"kind": "catalogue"
+},
+{
+"Name": "Cars 3",
+"Year": 2017,
+"truth": 260514,
+"kind": "catalogue"
+},
+{
+"Name": "Pyaasa",
+"Year": 1956,
+"truth": 41053,
+"kind": "catalogue"
+},
+{
+"Name": "Deewaar",
+"Year": 1974,
+"truth": 22460,
+"kind": "catalogue"
+},
+{
+"Name": "Pixels",
+"Year": null,
+"truth": 257344,
+"kind": "catalogue"
+},
+{
+"Name": "Spy",
+"Year": 2015,
+"truth": 238713,
+"kind": "catalogue"
+},
+{
+"Name": "The Silence of the Lambs",
+"Year": 1991,
+"truth": 274,
+"kind": "catalogue"
+},
+{
+"Name": "Sherlock Holmes: A Game of Shadows",
+"Year": 2011,
+"truth": 58574,
+"kind": "catalogue"
+},
+{
+"Name": "Andhadhun",
+"Year": 2018,
+"truth": 534780,
+"kind": "catalogue"
+},
+{
+"Name": "Thor: Ragnarok",
+"Year": 2017,
+"truth": 284053,
+"kind": "catalogue"
+},
+{
+"Name": "A Man for All Seasons",
+"Year": 1966,
+"truth": 874,
+"kind": "catalogue"
+},
+{
+"Name": "Toy Story",
+"Year": null,
+"truth": 862,
+"kind": "catalogue"
+},
+{
+"Name": "Braveheart",
+"Year": 1995,
+"truth": 197,
+"kind": "catalogue"
+},
+{
+"Name": "Aparajito",
+"Year": 1957,
+"truth": 897,
+"kind": "catalogue"
+},
+{
+"Name": "Vertigo",
+"Year": 1958,
+"truth": 426,
+"kind": "catalogue"
+},
+{
+"Name": "Venom: Let There Be Carnage",
+"Year": 2021,
+"truth": 580489,
+"kind": "catalogue"
+},
+{
+"Name": "The Karate Kid",
+"Year": 2010,
+"truth": 38575,
+"kind": "catalogue"
+},
+{
+"Name": "Prisoners",
+"Year": 2013,
+"truth": 146233,
+"kind": "catalogue"
+},
+{
+"Name": "Ocean's Twelve",
+"Year": 2004,
+"truth": 163,
+"kind": "catalogue"
+},
+{
+"Name": "Sholay",
+"Year": 1975,
+"truth": 12259,
+"kind": "catalogue"
+},
+{
+"Name": "Gandhi",
+"Year": 1982,
+"truth": 783,
+"kind": "catalogue"
+},
+{
+"Name": "Bruce Almighty",
+"Year": 2002,
+"truth": 310,
+"kind": "catalogue"
+},
+{
+"Name": "Rain Man",
+"Year": 1988,
+"truth": 380,
+"kind": "catalogue"
+},
+{
+"Name": "Wrath of Man",
+"Year": null,
+"truth": 637649,
+"kind": "catalogue"
+},
+{
+"Name": "Goodfellas",
+"Year": 1990,
+"truth": 769,
+"kind": "catalogue"
+},
+{
+"Name": "Hansel & Gretel: Witch Hunters",
+"Year": 2013,
+"truth": 60304,
+"kind": "catalogue"
+},
+{
+"Name": "Sausage Party",
+"Year": 2016,
+"truth": 223702,
+"kind": "catalogue"
+},
+{
+"Name": "Apur Sansar",
+"Year": 1959,
+"truth": 896,
+"kind": "catalogue"
+},
+{
+"Name": "Mutiny on the Bounty",
+"Year": null,
+"truth": 12311,
+"kind": "catalogue"
+},
+{
+"Name": "The Day the Earth Stood Still",
+"Year": 1951,
+"truth": 828,
+"kind": "catalogue"
+},
+{
+"Name": "Jurassic Park III",
+"Year": null,
+"truth": 331,
+"kind": "catalogue"
+},
+{
+"Name": "Live Free or Die Hard",
+"Year": 2006,
+"truth": 1571,
+"kind": "catalogue"
+},
+{
+"Name": "Fantastic Four",
+"Year": 2005,
+"truth": 9738,
+"kind": "catalogue"
+},
+{
+"Name": "To All the Boys I've Loved Before",
+"Year": 2018,
+"truth": 466282,
+"kind": "catalogue"
+},
+{
+"Name": "Toy Story 2",
+"Year": 1999,
+"truth": 863,
+"kind": "catalogue"
+},
+{
+"Name": "project hail mary",
+"Year": 2026,
+"truth": 687163,
+"kind": "catalogue"
+},
+{
+"Name": "The Secret Life of Walter Mitty",
+"Year": 2013,
+"truth": 116745,
+"kind": "catalogue"
+},
+{
+"Name": "L'Avventura",
+"Year": 1960,
+"truth": 5165,
+"kind": "catalogue"
+},
+{
+"Name": "Fifty Shades Freed",
+"Year": 2018,
+"truth": 337167,
+"kind": "catalogue"
+},
+{
+"Name": "Green Book",
+"Year": 2018,
+"truth": 490132,
+"kind": "catalogue"
+},
+{
+"Name": "Roja",
+"Year": 1992,
+"truth": 21463,
+"kind": "catalogue"
+},
+{
+"Name": "The Apartment",
+"Year": 1960,
+"truth": 284,
+"kind": "catalogue"
+},
+{
+"Name": "Source Code",
+"Year": 2011,
+"truth": 45612,
+"kind": "catalogue"
+},
+{
+"Name": "Sleepy Hollow",
+"Year": 1999,
+"truth": 2668,
+"kind": "catalogue"
+},
+{
+"Name": "The School of Rock",
+"Year": 2003,
+"truth": 1584,
+"kind": "catalogue"
+},
+{
+"Name": "Pacific Rim",
+"Year": 2013,
+"truth": 68726,
+"kind": "catalogue"
+},
+{
+"Name": "Ant-Man and the Wasp: Quantumania",
+"Year": 2023,
+"truth": 640146,
+"kind": "catalogue"
+},
+{
+"Name": "Roma",
+"Year": 2018,
+"truth": 426426,
+"kind": "catalogue"
+},
+{
+"Name": "x-men the last stand",
+"Year": 2006,
+"truth": 36668,
+"kind": "catalogue"
+},
+{
+"Name": "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+"Year": 2020,
+"truth": 495764,
+"kind": "catalogue"
+},
+{
+"Name": "Iron Man",
+"Year": 2008,
+"truth": 1726,
+"kind": "catalogue"
+},
+{
+"Name": "cloud atlas",
+"Year": 2012,
+"truth": 83542,
+"kind": "catalogue"
+},
+{
+"Name": "On the Waterfront",
+"Year": 1954,
+"truth": 654,
+"kind": "catalogue"
+},
+{
+"Name": "Full Metal Jacket",
+"Year": 1987,
+"truth": 600,
+"kind": "catalogue"
+},
+{
+"Name": "You Can't Take It with You",
+"Year": 1938,
+"truth": 34106,
+"kind": "catalogue"
+},
+{
+"Name": "The Invisible Man",
+"Year": null,
+"truth": 570670,
+"kind": "catalogue"
+},
+{
+"Name": "Mission: Impossible II",
+"Year": 2000,
+"truth": 955,
+"kind": "catalogue"
+},
+{
+"Name": "The Witch",
+"Year": 2014,
+"truth": 526667,
+"kind": "catalogue"
+},
+{
+"Name": "Blade Runner 2049",
+"Year": 2017,
+"truth": 335984,
+"kind": "catalogue"
+},
+{
+"Name": "The Lord of the Rings: The Two Towers",
+"Year": 2002,
+"truth": 121,
+"kind": "catalogue"
+},
+{
+"Name": "Rio",
+"Year": 2011,
+"truth": 46195,
+"kind": "catalogue"
+},
+{
+"Name": "Saw II",
+"Year": 2005,
+"truth": 215,
+"kind": "catalogue"
+},
+{
+"Name": "Pakeezah",
+"Year": 1973,
+"truth": 54966,
+"kind": "catalogue"
+},
+{
+"Name": "red notice",
+"Year": 2021,
+"truth": 512195,
+"kind": "catalogue"
+},
+{
+"Name": "Se7en",
+"Year": 1995,
+"truth": 807,
+"kind": "catalogue"
+},
+{
+"Name": "Mr. & Mrs. Smith",
+"Year": 2005,
+"truth": 787,
+"kind": "catalogue"
+},
+{
+"Name": "rampage",
+"Year": 2018,
+"truth": 427641,
+"kind": "catalogue"
+},
+{
+"Name": "Jurassic World Dominion",
+"Year": 2022,
+"truth": 507086,
+"kind": "catalogue"
+},
+{
+"Name": "My Fair Lady",
+"Year": 1964,
+"truth": 11113,
+"kind": "catalogue"
+},
+{
+"Name": "Terminator Salvation",
+"Year": 2009,
+"truth": 534,
+"kind": "catalogue"
+},
+{
+"Name": "Due Date",
+"Year": 2010,
+"truth": 41733,
+"kind": "catalogue"
+},
+{
+"Name": "CODA",
+"Year": 2022,
+"truth": 776503,
+"kind": "catalogue"
+},
+{
+"Name": "Spotlight",
+"Year": 2015,
+"truth": 314365,
+"kind": "catalogue"
+},
+{
+"Name": "The Witch",
+"Year": null,
+"truth": 310131,
+"kind": "catalogue"
+},
+{
+"Name": "pokémon detective pikachu",
+"Year": 2019,
+"truth": 447404,
+"kind": "catalogue"
+},
+{
+"Name": "The Lord of the Rings: The Fellowship of the Ring",
+"Year": 2001,
+"truth": 120,
+"kind": "catalogue"
+},
+{
+"Name": "The Purge",
+"Year": 2013,
+"truth": 158015,
+"kind": "catalogue"
+},
+{
+"Name": "mad max fury road",
+"Year": 2015,
+"truth": 76341,
+"kind": "catalogue"
+},
+{
+"Name": "The Super Mario Bros. Movie",
+"Year": 2023,
+"truth": 502356,
+"kind": "catalogue"
+},
+{
+"Name": "Casino",
+"Year": 1995,
+"truth": 524,
+"kind": "catalogue"
+},
+{
+"Name": "Pulp Fiction",
+"Year": 1994,
+"truth": 680,
+"kind": "catalogue"
+},
+{
+"Name": "Ratatouille",
+"Year": 2007,
+"truth": 2062,
+"kind": "catalogue"
+},
+{
+"Name": "I, Tonya",
+"Year": 2017,
+"truth": 389015,
+"kind": "catalogue"
+},
+{
+"Name": "Chak De! India",
+"Year": 2006,
+"truth": 14163,
+"kind": "catalogue"
+},
+{
+"Name": "Cloudy with a Chance of Meatballs",
+"Year": 2009,
+"truth": 22794,
+"kind": "catalogue"
+},
+{
+"Name": "Charlie and the Chocolate Factory",
+"Year": 2005,
+"truth": 118,
+"kind": "catalogue"
+},
+{
+"Name": "Annabelle: Creation",
+"Year": null,
+"truth": 396422,
+"kind": "catalogue"
+},
+{
+"Name": "After Earth",
+"Year": 2013,
+"truth": 82700,
+"kind": "catalogue"
+},
+{
+"Name": "The Boy in the Striped Pyjamas",
+"Year": 2008,
+"truth": 14574,
+"kind": "catalogue"
+},
+{
+"Name": "Murder on the Orient Express",
+"Year": 2017,
+"truth": 392044,
+"kind": "catalogue"
+},
+{
+"Name": "Jaane Bhi Do Yaaro",
+"Year": 1983,
+"truth": 25499,
+"kind": "catalogue"
+},
+{
+"Name": "Mission: Impossible - Ghost Protocol",
+"Year": 2011,
+"truth": 56292,
+"kind": "catalogue"
+},
+{
+"Name": "The Danish Girl",
+"Year": 2015,
+"truth": 306819,
+"kind": "catalogue"
+},
+{
+"Name": "Jack Reacher",
+"Year": 2012,
+"truth": 75780,
+"kind": "catalogue"
+},
+{
+"Name": "Fanny and Alexander",
+"Year": 1983,
+"truth": 5961,
+"kind": "catalogue"
+},
+{
+"Name": "Ghost in the Shell",
+"Year": 1995,
+"truth": 9323,
+"kind": "catalogue"
+},
+{
+"Name": "Van Helsing",
+"Year": 2005,
+"truth": 7131,
+"kind": "catalogue"
+},
+{
+"Name": "Zombieland: Double Tap",
+"Year": 2019,
+"truth": 338967,
+"kind": "catalogue"
+},
+{
+"Name": "Tomorrowland",
+"Year": 2015,
+"truth": 158852,
+"kind": "catalogue"
+},
+{
+"Name": "Ugetsu",
+"Year": 1953,
+"truth": 14696,
+"kind": "catalogue"
+},
+{
+"Name": "Into the Wild",
+"Year": 2007,
+"truth": 5915,
+"kind": "catalogue"
+},
+{
+"Name": "Maleficent: Mistress of Evil",
+"Year": 2019,
+"truth": 420809,
+"kind": "catalogue"
+},
+{
+"Name": "Grease",
+"Year": null,
+"truth": 621,
+"kind": "catalogue"
+},
+{
+"Name": "Happy Death Day",
+"Year": null,
+"truth": 440021,
+"kind": "catalogue"
+},
+{
+"Name": "Pinocchio",
+"Year": 1941,
+"truth": 10895,
+"kind": "catalogue"
+},
+{
+"Name": "Snowpiercer",
+"Year": 2013,
+"truth": 110415,
+"kind": "catalogue"
+},
+{
+"Name": "The Butterfly Effect",
+"Year": null,
+"truth": 1954,
+"kind": "catalogue"
+},
+{
+"Name": "Thor",
+"Year": 2010,
+"truth": 10195,
+"kind": "catalogue"
+},
+{
+"Name": "Puss in Boots: The Last Wish",
+"Year": 2022,
+"truth": 315162,
+"kind": "catalogue"
+},
+{
+"Name": "American Hustle",
+"Year": 2013,
+"truth": 168672,
+"kind": "catalogue"
+},
+{
+"Name": "The Help",
+"Year": 2012,
+"truth": 50014,
+"kind": "catalogue"
+},
+{
+"Name": "John Wick: Chapter 4",
+"Year": 2023,
+"truth": 603692,
+"kind": "catalogue"
+},
+{
+"Name": "Night of the Living Dead",
+"Year": 1968,
+"truth": 10331,
+"kind": "catalogue"
+},
+{
+"Name": "Indiana Jones and the Last Crusade",
+"Year": null,
+"truth": 89,
+"kind": "catalogue"
+},
+{
+"Name": "no country for old men",
+"Year": 2007,
+"truth": 6977,
+"kind": "catalogue"
+},
+{
+"Name": "Hugo",
+"Year": 2011,
+"truth": 44826,
+"kind": "catalogue"
+},
+{
+"Name": "The Intern",
+"Year": 2015,
+"truth": 257211,
+"kind": "catalogue"
+},
+{
+"Name": "Forrest Gump",
+"Year": 1994,
+"truth": 13,
+"kind": "catalogue"
+},
+{
+"Name": "John Wick",
+"Year": 2014,
+"truth": 245891,
+"kind": "catalogue"
+},
+{
+"Name": "The Imitation Game",
+"Year": 2014,
+"truth": 205596,
+"kind": "catalogue"
+},
+{
+"Name": "Lucy",
+"Year": 2014,
+"truth": 240832,
+"kind": "catalogue"
+},
+{
+"Name": "The Lone Ranger",
+"Year": 2014,
+"truth": 57201,
+"kind": "catalogue"
+},
+{
+"Name": "Dracula Untold",
+"Year": 2014,
+"truth": 49017,
+"kind": "catalogue"
+},
+{
+"Name": "Star Trek",
+"Year": 2009,
+"truth": 13475,
+"kind": "catalogue"
+},
+{
+"Name": "Central Station",
+"Year": 1998,
+"truth": 666,
+"kind": "catalogue"
+},
+{
+"Name": "Stand by Me",
+"Year": 1985,
+"truth": 235,
+"kind": "catalogue"
+},
+{
+"Name": "Percy Jackson & the Olympians: The Lightning Thief",
+"Year": 2010,
+"truth": 32657,
+"kind": "catalogue"
+},
+{
+"Name": "American Beauty",
+"Year": 1999,
+"truth": 14,
+"kind": "catalogue"
+},
+{
+"Name": "Ghostbusters",
+"Year": 2016,
+"truth": 43074,
+"kind": "catalogue"
+},
+{
+"Name": "Nobody",
+"Year": 2021,
+"truth": 615457,
+"kind": "catalogue"
+},
+{
+"Name": "Love Actually",
+"Year": 2003,
+"truth": 508,
+"kind": "catalogue"
+},
+{
+"Name": "Shang-Chi and the Legend of the Ten Rings",
+"Year": 2021,
+"truth": 566525,
+"kind": "catalogue"
+},
+{
+"Name": "Woman in the Dunes",
+"Year": 1963,
+"truth": 16672,
+"kind": "catalogue"
+},
+{
+"Name": "Harry Potter and the Prisoner of Azkaban",
+"Year": 2004,
+"truth": 673,
+"kind": "catalogue"
+},
+{
+"Name": "Dark Phoenix",
+"Year": null,
+"truth": 320288,
+"kind": "catalogue"
+},
+{
+"Name": "Chronicle",
+"Year": 2012,
+"truth": 76726,
+"kind": "catalogue"
+},
+{
+"Name": "The Matrix Reloaded",
+"Year": 2003,
+"truth": 604,
+"kind": "catalogue"
+},
+{
+"Name": "Persepolis",
+"Year": 2006,
+"truth": 2011,
+"kind": "catalogue"
+},
+{
+"Name": "The Leopard",
+"Year": 1963,
+"truth": 1040,
+"kind": "catalogue"
+},
+{
+"Name": "The Matrix Resurrections",
+"Year": 2021,
+"truth": 624860,
+"kind": "catalogue"
+},
+{
+"Name": "Despicable Me",
+"Year": 2010,
+"truth": 20352,
+"kind": "catalogue"
+},
+{
+"Name": "Grand Hotel",
+"Year": 1932,
+"truth": 33680,
+"kind": "catalogue"
+},
+{
+"Name": "The Great Ziegfeld",
+"Year": 1936,
+"truth": 43277,
+"kind": "catalogue"
+},
+{
+"Name": "The Fate of the Furious",
+"Year": 2017,
+"truth": 337339,
+"kind": "catalogue"
+},
+{
+"Name": "The Hangover Part II",
+"Year": 2011,
+"truth": 45243,
+"kind": "catalogue"
+},
+{
+"Name": "The Equalizer 2",
+"Year": 2018,
+"truth": 345887,
+"kind": "catalogue"
+},
+{
+"Name": "Bright",
+"Year": 2017,
+"truth": 400106,
+"kind": "catalogue"
+},
+{
+"Name": "Mr. India",
+"Year": 1987,
+"truth": 41903,
+"kind": "catalogue"
+},
+{
+"Name": "Ice Age: The Meltdown",
+"Year": 2006,
+"truth": 950,
+"kind": "catalogue"
+},
+{
+"Name": "hook",
+"Year": 1991,
+"truth": 879,
+"kind": "catalogue"
+},
+{
+"Name": "Edge of Tomorrow",
+"Year": 2014,
+"truth": 137113,
+"kind": "catalogue"
+},
+{
+"Name": "Terminator: Dark Fate",
+"Year": 2019,
+"truth": 290859,
+"kind": "catalogue"
+},
+{
+"Name": "Fantastic Beasts: The Crimes of Grindelwald",
+"Year": 2018,
+"truth": 338952,
+"kind": "catalogue"
+},
+{
+"Name": "Up",
+"Year": 2009,
+"truth": 14160,
+"kind": "catalogue"
+},
+{
+"Name": "Black Panther: Wakanda Forever",
+"Year": 2022,
+"truth": 505642,
+"kind": "catalogue"
+},
+{
+"Name": "Noah",
+"Year": 2014,
+"truth": 86834,
+"kind": "catalogue"
+},
+{
+"Name": "Troy",
+"Year": 2004,
+"truth": 652,
+"kind": "catalogue"
+},
+{
+"Name": "Law Abiding Citizen",
+"Year": 2009,
+"truth": 22803,
+"kind": "catalogue"
+},
+{
+"Name": "Kung Fu Panda",
+"Year": 2009,
+"truth": 9502,
+"kind": "catalogue"
+},
+{
+"Name": "My Neighbor Totoro",
+"Year": 1988,
+"truth": 8392,
+"kind": "catalogue"
+},
+{
+"Name": "Ghostbusters",
+"Year": 1985,
+"truth": 620,
+"kind": "catalogue"
+},
+{
+"Name": "Knowing",
+"Year": 2009,
+"truth": 13811,
+"kind": "catalogue"
+},
+{
+"Name": "Die Hard 2",
+"Year": 1990,
+"truth": 1573,
+"kind": "catalogue"
+},
+{
+"Name": "Ace Ventura: Pet Detective",
+"Year": 1993,
+"truth": 3049,
+"kind": "catalogue"
+},
+{
+"Name": "G.I. Joe: Retaliation",
+"Year": 2014,
+"truth": 72559,
+"kind": "catalogue"
+},
+{
+"Name": "Shrek Forever After",
+"Year": 2010,
+"truth": 10192,
+"kind": "catalogue"
+},
+{
+"Name": "Schindler's List",
+"Year": 1993,
+"truth": 424,
+"kind": "catalogue"
+},
+{
+"Name": "(500) Days of Summer",
+"Year": 2010,
+"truth": 19913,
+"kind": "catalogue"
+},
+{
+"Name": "Captain Marvel",
+"Year": 2019,
+"truth": 299537,
+"kind": "catalogue"
+},
+{
+"Name": "The Fast and the Furious",
+"Year": 2001,
+"truth": 9799,
+"kind": "catalogue"
+},
+{
+"Name": "Cars 2",
+"Year": 2010,
+"truth": 49013,
+"kind": "catalogue"
+},
+{
+"Name": "Once Upon a Time in America",
+"Year": 1984,
+"truth": 311,
+"kind": "catalogue"
+},
+{
+"Name": "Bad Boys",
+"Year": 1995,
+"truth": 9737,
+"kind": "catalogue"
+},
+{
+"Name": "Encanto",
+"Year": 2021,
+"truth": 568124,
+"kind": "catalogue"
+},
+{
+"Name": "The Lunchbox",
+"Year": 2013,
+"truth": 191714,
+"kind": "catalogue"
+},
+{
+"Name": "Monsters, Inc.",
+"Year": 2001,
+"truth": 585,
+"kind": "catalogue"
+},
+{
+"Name": "Predator",
+"Year": 1987,
+"truth": 106,
+"kind": "catalogue"
+},
+{
+"Name": "The Dictator",
+"Year": 2012,
+"truth": 76493,
+"kind": "catalogue"
+},
+{
+"Name": "Chappie",
+"Year": null,
+"truth": 198184,
+"kind": "catalogue"
+},
+{
+"Name": "It's a Wonderful Life",
+"Year": 1946,
+"truth": 1585,
+"kind": "catalogue"
+},
+{
+"Name": "Midnight in Paris",
+"Year": 2011,
+"truth": 59436,
+"kind": "catalogue"
+},
+{
+"Name": "Brokeback Mountain",
+"Year": 2006,
+"truth": 142,
+"kind": "catalogue"
+}
+]

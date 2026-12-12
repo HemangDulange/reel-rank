@@ -3,6 +3,8 @@
 Run: uvicorn api.app.asgi:app --port 8000   (or `make dev-api`)
 """
 
+import base64
+import binascii
 import re
 import uuid
 from contextlib import asynccontextmanager
@@ -14,7 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, col, select
 
-from . import tv
+from . import letterboxd, tv
 from .config import Settings
 from .db import make_engine, session_dep
 from .model_service import ModelService
@@ -57,6 +59,20 @@ class PredictIn(BaseModel):
     profile_id: str
     title_ids: list[str] = Field(min_length=1, max_length=2000)
     pool: list[str] | None = Field(default=None, max_length=5000)
+
+
+class LetterboxdIn(BaseModel):
+    files: dict[str, str] = Field(min_length=1, max_length=20)  # file name → base64 content (ZIP or CSV)
+    match: bool = True
+
+
+class TasteIn(BaseModel):
+    a: dict
+    b: dict
+
+
+MAX_IMPORT_BYTES = 20_000_000
+MAX_IMPORT_FILMS = 5000
 
 
 def create_app(
@@ -264,6 +280,80 @@ def create_app(
     def sync(body: SyncIn, s: SessionDep) -> SyncOut:
         profile_or_404(s, body.profile_id)
         return apply_sync(s, body)
+
+    # ---------------- Letterboxd import ----------------
+    @app.post("/api/import/letterboxd")
+    async def import_letterboxd(body: LetterboxdIn):
+        raw: dict[str, bytes] = {}
+        total = 0
+        for name, b64 in body.files.items():
+            try:
+                raw[name] = base64.b64decode(b64, validate=True)
+            except (binascii.Error, ValueError):
+                raise HTTPException(422, f"{name} isn't valid base64.") from None
+            total += len(raw[name])
+        if total > MAX_IMPORT_BYTES:
+            raise HTTPException(413, "That export is too large (20 MB max).")
+        try:
+            films = letterboxd.parse_files(raw)
+        except Exception:  # noqa: BLE001 - any broken zip/csv is the user's file, not a server error
+            raise HTTPException(
+                422, "Couldn't read that file. Upload the ZIP from Letterboxd → Settings → Data → Export."
+            ) from None
+        if not films:
+            raise HTTPException(422, "No films found. Expected ratings.csv, watched.csv, likes/films.csv or diary.csv.")
+        films = films[:MAX_IMPORT_FILMS]
+        tmdb_ok = bool(settings.tmdb_api_key) and body.match
+
+        async def search(params: dict[str, str]) -> list[dict]:
+            try:
+                up, _ = await client.get("search/movie", {**params, "include_adult": "false"})
+            except HTTPException as e:  # retries exhausted / no key upstream
+                raise LookupError(e.status_code) from None
+            if up.status != 200:
+                raise LookupError(up.status)
+            return (up.body or {}).get("results", []) if isinstance(up.body, dict) else []
+
+        out, tmdb_failed = [], False
+        for f in films:
+            if tmdb_ok and not tmdb_failed:
+                try:
+                    out.append((await letterboxd.match_film(f, search)).to_json())
+                    continue
+                except LookupError:
+                    tmdb_failed = True  # stop calling TMDB, return the rest unmatched
+            out.append(letterboxd.Match(f, None, 0.0).to_json())
+        stats = {
+            "films": len(out),
+            "rated": sum(1 for f in films if f.rating is not None),
+            "liked": sum(1 for f in films if f.liked),
+            "matched": sum(1 for m in out if not m["needs_review"]),
+            "review": sum(1 for m in out if m["needs_review"]),
+        }
+        message = None
+        if not tmdb_ok:
+            message = "TMDB isn't configured on this server, so films are imported by title and year without posters."
+        elif tmdb_failed:
+            message = "TMDB stopped responding part-way, so some films are imported by title and year only."
+        return {"tmdb": tmdb_ok and not tmdb_failed, "message": message, "stats": stats, "films": out}
+
+    @app.post("/api/import/letterboxd/comparisons")
+    def letterboxd_comparisons(body: dict[str, float]):
+        """Pairwise comparisons implied by star ratings: {title id: stars} → [[winner, loser], …]."""
+        rated = [(k, float(v)) for k, v in body.items() if isinstance(v, int | float) and 0.5 <= v <= 5]
+        return {"comparisons": letterboxd.implied_comparisons(rated)}
+
+    # ---------------- taste match ----------------
+    @app.post("/api/taste")
+    def taste(body: TasteIn):
+        from model.taste import ProfileData, taste_match
+
+        try:
+            a, b = ProfileData.from_json(body.a), ProfileData.from_json(body.b)
+        except (ValueError, TypeError, AttributeError, KeyError) as e:
+            raise HTTPException(422, str(e) or "Not a Reel Rank profile file.") from None
+        ms = model_service()
+        return taste_match(a, b, genres_of=ms.genres_of, watch_together=ms.watch_together(a, b))
 
     app.include_router(make_router(lambda: client))
     app.include_router(tv.make_router(settings.imdb_dir, lambda: client))

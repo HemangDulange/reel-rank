@@ -247,3 +247,91 @@ class ModelService:
                 }
             )
         return out
+
+    # ---------- profiles from files (taste match) ----------
+    def _cat_index(self, p, tid: str) -> int | None:
+        if tid in self.cat_row:
+            return self.cat_row[tid]
+        t = p.titles.get(tid) or {}
+        kind = "tv" if t.get("k") == "tv" or tid.endswith("-tv") else "movie"
+        return self.cat_by_tmdb.get((kind, t.get("tm"))) if t.get("tm") else None
+
+    def genres_of(self, p, tid: str) -> list[int]:
+        i = self._cat_index(p, tid)
+        if i is not None:
+            return list(self.cat_titles[i].genres)
+        return [g for g in (p.titles.get(tid) or {}).get("g") or [] if isinstance(g, int)]
+
+    def fit_profile(self, p) -> BTModel | None:
+        """Fit the preference model on a profile file (ranking-derived comparisons + stars + likes)."""
+        from model.evaluate import comps_from_ranking
+
+        metas: list[TitleMeta] = []
+        rows: list[np.ndarray] = []
+        ids: list[str] = []
+        for tid in p.seen():
+            i = self._cat_index(p, tid)
+            if i is not None:
+                rows.append(self.cat_X[i])
+                ids.append(tid)
+            else:
+                t = p.titles.get(tid) or {}
+                metas.append(
+                    TitleMeta(
+                        id=tid,
+                        title=t.get("t", ""),
+                        year=t.get("y"),
+                        kind="tv" if t.get("k") == "tv" else "movie",
+                        genres=[g for g in t.get("g") or [] if isinstance(g, int)],
+                        tmdb_id=t.get("tm"),
+                    )
+                )
+        if metas:
+            rows.extend(self.fb.matrix(metas))
+            ids.extend(m.id for m in metas)
+        if len(ids) < 2:
+            return None
+        index = {t: i for i, t in enumerate(ids)}
+        comps = star_comparisons(p.ratings, index, weight=STAR_WEIGHT)
+        for order in p.ranking.values():
+            comps = comps.concat(comps_from_ranking([t for t in order if t in index], index))
+        if len(comps) == 0:
+            return None
+        X = np.stack(rows)
+        lv = np.array([1.0 if t in p.likes else 0.0 for t in ids])
+        return BTModel(lam_b=LAM_B, lam_w=LAM_W).fit(X, comps, lv)
+
+    def watch_together(self, a, b, limit: int = 10) -> list[dict]:
+        """Catalogue titles neither has seen that both are predicted to like (both z-scores > 0.5), best minimum first."""
+        from model.taste import zscores
+
+        ma, mb = self.fit_profile(a), self.fit_profile(b)
+        if ma is None or mb is None:
+            return []
+        seen = {a.key(t) for t in a.seen()} | {b.key(t) for t in b.seen()} | a.seen() | b.seen()
+        cand = [
+            i
+            for i, t in enumerate(self.cat_titles)
+            if t.id not in seen and f"{t.kind}:{t.tmdb_id}" not in seen and (t.vote_count or 0) >= 500
+        ]
+        if not cand:
+            return []
+        za, zb = zscores(self.cat_X[cand] @ ma.w), zscores(self.cat_X[cand] @ mb.w)
+        both = np.minimum(za, zb)
+        out = []
+        for k in np.argsort(-both):
+            if both[k] <= 0.5 or len(out) >= limit:
+                break
+            t = self.cat_titles[cand[k]]
+            out.append(
+                {
+                    "id": t.id,
+                    "title": t.title,
+                    "year": t.year,
+                    "kind": t.kind,
+                    "tmdb_id": t.tmdb_id,
+                    "you": round(float(za[k]), 2),
+                    "them": round(float(zb[k]), 2),
+                }
+            )
+        return out
