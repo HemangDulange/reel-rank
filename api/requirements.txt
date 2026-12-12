@@ -10,3 +10,7 @@ scipy>=1.12,<2
 scikit-learn>=1.4,<2
 torch>=2.2,<3
 sentence-transformers>=3.0,<6
+# IMDb TV deep-dive
+duckdb>=1.0,<2
+ruptures>=1.1,<2
+pyarrow>=15

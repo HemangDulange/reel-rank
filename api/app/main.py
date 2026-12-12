@@ -19,6 +19,7 @@ from .db import make_engine, session_dep
 from .model_service import ModelService
 from .models import Duel, Like, Profile, Ranking, Rating, Title, Watched, now_ms
 from .sync import SyncIn, SyncOut, apply_sync
+from . import tv
 from .tmdb_proxy import TmdbClient, make_router
 
 VERSION = "2.0.0"
@@ -265,4 +266,5 @@ def create_app(
         return apply_sync(s, body)
 
     app.include_router(make_router(lambda: client))
+    app.include_router(tv.make_router(settings.imdb_dir, lambda: client))
     return app

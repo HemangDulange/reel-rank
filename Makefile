@@ -5,7 +5,7 @@ VENV := .venv
 VPY := $(VENV)/bin/python
 WEB := web
 
-.PHONY: install install-web install-py test test-web test-py e2e lint dev dev-web dev-api bench clean
+.PHONY: install install-web install-py test test-web test-py e2e lint dev dev-web dev-api bench imdb clean
 
 install: install-web install-py
 
@@ -24,7 +24,7 @@ test-web:
 	cd $(WEB) && npx tsc --noEmit && npx vitest run
 
 test-py:
-	@if [ -d api ]; then $(VPY) -m pytest -q; else echo "no Python tests yet"; fi
+	$(VPY) -m pytest -q
 
 e2e:
 	cd $(WEB) && npx playwright test
@@ -44,6 +44,9 @@ dev-api:
 
 bench:
 	@if [ -d bench ] && ls bench/*.py >/dev/null 2>&1; then for f in bench/*.py; do echo "== $$f"; $(VPY) $$f || exit 1; done; else echo "no benchmarks yet"; fi
+
+imdb:
+	$(VPY) -m pipelines.imdb.run
 
 clean:
 	rm -rf $(WEB)/dist $(WEB)/dist-e2e $(WEB)/test-results .pytest_cache .ruff_cache

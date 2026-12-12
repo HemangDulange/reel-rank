@@ -34,6 +34,7 @@ class Settings:
             "other": 24 * 3600,
         }
     )
+    imdb_dir: Path = field(default_factory=lambda: ROOT / "data" / "cache" / "imdb")
     cors_origins: list[str] = field(default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"])
 
     @classmethod
