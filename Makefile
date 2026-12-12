@@ -5,7 +5,7 @@ VENV := .venv
 VPY := $(VENV)/bin/python
 WEB := web
 
-.PHONY: demo demo-data install install-web install-py test test-web test-py e2e lint dev dev-web dev-api bench imdb clean
+.PHONY: screenshots demo demo-data install install-web install-py test test-web test-py e2e lint dev dev-web dev-api bench imdb clean
 
 install: install-web install-py
 
@@ -30,6 +30,9 @@ e2e:
 	cd $(WEB) && npx playwright test
 	cd $(WEB) && npx playwright test -c playwright.demo.config.ts
 
+screenshots:
+	cd $(WEB) && npx playwright test -c playwright.shots.config.ts
+
 demo:
 	cd $(WEB) && npm run build:demo
 
@@ -50,7 +53,8 @@ dev-api:
 	$(VPY) -m uvicorn api.app.asgi:app --reload --port 8000
 
 bench:
-	@if [ -d bench ] && ls bench/*.py >/dev/null 2>&1; then for f in bench/*.py; do echo "== $$f"; $(VPY) $$f || exit 1; done; else echo "no benchmarks yet"; fi
+	$(VPY) bench/eval_model.py
+	$(VPY) -m bench.eval_letterboxd
 
 imdb:
 	$(VPY) -m pipelines.imdb.run

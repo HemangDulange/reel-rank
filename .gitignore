@@ -16,3 +16,4 @@ data/me/
 .hypothesis/
 data/*.db*
 dist-demo/
+dist-shots/

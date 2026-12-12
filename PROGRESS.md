@@ -1,5 +1,7 @@
 # Progress
 
+**Status: complete.** All six phases are done (2026-12-13). Live demo: https://hemangdulange.github.io/reel-rank/ (see "Before the demo goes live" below).
+
 ## Phase 1: Restructure + React port
 - [x] SPEC.md (v1 features documented from index.html), PROGRESS.md, DECISIONS.md, Makefile, GitHub Actions CI
 - [x] `git mv index.html legacy/index.html`; Export JSON button (all `reelrank-*` data except the TMDB key, versioned)
@@ -43,13 +45,27 @@
 - [x] Tests: CSV edge cases (BOM, half stars, comma decimals, missing years, unicode NFC/NFD, bad values, Hypothesis round trip), matcher cases + fixture precision, comparisons parity, taste maths (Kendall vs brute force, symmetry, bounds), endpoints with and without a key, e2e for both flows
 
 ## Phase 6: Deploy + polish
-- [ ] GitHub Pages demo mode
-- [ ] docker compose verified
-- [ ] Screenshots + duel GIF
-- [ ] README, docs/RESUME.md
-- [ ] CI green, final PROGRESS
+- [x] Demo mode (`npm run build:demo`, `make demo`): no backend, the built-in 120 films with a sample profile (70 ranked, 95 rated, 12 liked), model scores, 60 explained recommendations and a taste match precomputed by the real backend (`make demo-data` → web/src/demo/demo.json, 46 KB, titles/years/genres only), drawn posters, mock TMDB, no IMDb data (the TV views show a note linking to the screenshots); e2e checks it makes no API or third-party requests
+- [x] `.github/workflows/pages.yml` builds the demo with base `/reel-rank/`, checks the bundle has no TMDB image paths or IMDb ids, deploys to GitHub Pages
+- [x] `docker compose up` verified: both images build, web on :8080 serves the app and proxies `/api` (health, Letterboxd import without a key, taste match, TV leaderboard with local IMDb data)
+- [x] Screenshots (`make screenshots`): duel, ranked list, poster wall, recommendations with reasons, TV deep dive (heatmap + changepoints), TV leaderboard, taste match, plus a 43-frame duel GIF (Playwright frames → ffmpeg palette) in docs/screenshots/
+- [x] README (pitch, demo link, GIF, benchmark numbers, Mermaid architecture, model and changepoint explainers, v1 → v2, quickstart, structure, stack) and docs/RESUME.md
+- [x] CI green with no warnings; final PROGRESS
+
+## Before the demo goes live
+- One-time setting the sessions can't change: GitHub → Settings → Pages → Source: **GitHub Actions**. Then re-run the "Pages demo" workflow (Actions tab → Pages demo → Run workflow). Until then that workflow's deploy step fails; CI is unaffected.
+
+## Future ideas
+- Re-check the Letterboxd matcher on a real export with a TMDB key (the benchmark uses an offline stand-in for TMDB search).
+- Run `make bench` with Hemang's own export at data/me/reelrank-export.json to report real-user model accuracy.
+- Active learning: choose duel opponents by expected information gain instead of the binary-search midpoint.
+- Changepoints on vote *counts* as well as ratings (audience drop-off), and per-season "jump the shark" summaries.
+- Taste match for groups (movie night for 3–6 people) and a shareable link instead of swapping files.
+- A small public catalogue API for the demo so recommendations refresh as the sample profile changes.
+- Mobile-first duel gestures (swipe left/right) and a PWA install for offline use.
 
 ## Notes for next session
+- Phase 6: `make demo-data` rebuilds the demo profile and precomputed model output; `make screenshots` regenerates docs/screenshots (needs `make imdb` for the TV shots). Playwright configs: `playwright.config.ts` (full app), `playwright.demo.config.ts` (Pages build), `playwright.shots.config.ts` (screenshots).
 - Phase 5: rebuild the matcher fixture with `python -m bench.build_letterboxd_fixture` and the report with `python -m bench.eval_letterboxd`. The fixture's search index is an offline stand-in for TMDB search (api/tests/lb_index.py), so real-world precision should be re-checked once with a key and a real export at data/me/.
 - Phase 4: `make imdb` needs ~300 MB of downloads into data/cache/imdb (gitignored). The API reads `IMDB_DIR` (default data/cache/imdb). The Pages demo must NOT include any of it (Phase 6).
 - Phase 3: re-run `make bench` after model changes (≈1 min). Hemang's own numbers appear in bench/MODEL.md once `data/me/reelrank-export.json` exists (export from the app).
