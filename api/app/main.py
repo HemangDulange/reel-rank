@@ -14,12 +14,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, col, select
 
+from . import tv
 from .config import Settings
 from .db import make_engine, session_dep
 from .model_service import ModelService
 from .models import Duel, Like, Profile, Ranking, Rating, Title, Watched, now_ms
 from .sync import SyncIn, SyncOut, apply_sync
-from . import tv
 from .tmdb_proxy import TmdbClient, make_router
 
 VERSION = "2.0.0"
