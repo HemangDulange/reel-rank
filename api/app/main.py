@@ -1,0 +1,205 @@
+"""Reel Rank API.
+
+Run: uvicorn api.app.asgi:app --port 8000   (or `make dev-api`)
+"""
+
+import re
+import uuid
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from sqlalchemy.engine import Engine
+from sqlmodel import Session, col, select
+
+from .config import Settings
+from .db import make_engine, session_dep
+from .models import Duel, Like, Profile, Ranking, Rating, Title, Watched, now_ms
+from .sync import SyncIn, SyncOut, apply_sync
+from .tmdb_proxy import TmdbClient, make_router
+
+VERSION = "2.0.0"
+
+
+class ProfileIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    id: str | None = Field(default=None, pattern=r"^[a-z0-9-]{1,40}$")
+
+
+class TitleIn(BaseModel):
+    id: str = Field(min_length=1, max_length=300)
+    title: str = Field(min_length=1, max_length=300)
+    year: int | None = None
+    kind: str = Field(default="movie", pattern="^(movie|tv)$")
+    director: str = ""
+    tmdb_id: int | None = None
+    meta: dict = Field(default_factory=dict)
+
+
+class DuelIn(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), max_length=300)
+    winner_id: str = Field(min_length=1, max_length=300)
+    loser_id: str = Field(min_length=1, max_length=300)
+    created_at: int | None = None
+    derived: bool = False
+    source: str = Field(default="duel", pattern="^(duel|derived|stars|letterboxd)$")
+
+
+def slugify(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40] or "profile"
+
+
+def create_app(
+    settings: Settings | None = None, engine: Engine | None = None, tmdb: TmdbClient | None = None
+) -> FastAPI:
+    settings = settings or Settings.from_env()
+    engine = engine or make_engine(settings.database_url)
+    client = tmdb or TmdbClient(settings, engine)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        yield
+        await client.aclose()
+
+    app = FastAPI(title="Reel Rank API", version=VERSION, lifespan=lifespan)
+    app.state.engine, app.state.settings, app.state.tmdb = engine, settings, client
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
+    SessionDep = Annotated[Session, Depends(session_dep(engine))]
+
+    def profile_or_404(s: Session, pid: str) -> Profile:
+        p = s.get(Profile, pid)
+        if not p:
+            raise HTTPException(404, "No such profile.")
+        return p
+
+    @app.get("/api/health")
+    def health():
+        return {"ok": True, "version": VERSION, "tmdb": client.configured}
+
+    # ---------------- profiles (local, no passwords) ----------------
+    @app.get("/api/profiles")
+    def list_profiles(s: SessionDep) -> list[Profile]:
+        return list(s.exec(select(Profile).order_by(col(Profile.created_at))))
+
+    @app.post("/api/profiles", status_code=201)
+    def create_profile(body: ProfileIn, s: SessionDep) -> Profile:
+        pid = body.id or slugify(body.name)
+        base, n = pid, 2
+        while s.get(Profile, pid):
+            if body.id:
+                raise HTTPException(409, "That profile id is taken.")
+            pid, n = f"{base}-{n}", n + 1
+        p = Profile(id=pid, name=body.name.strip())
+        s.add(p)
+        s.commit()
+        s.refresh(p)
+        return p
+
+    @app.get("/api/profiles/{pid}")
+    def get_profile(pid: str, s: SessionDep):
+        p = profile_or_404(s, pid)
+        count = lambda m: len(s.exec(select(m).where(m.profile_id == pid)).all())  # noqa: E731
+        return {
+            **p.model_dump(),
+            "duels": count(Duel),
+            "ratings": count(Rating),
+            "likes": count(Like),
+            "ranked": count(Ranking),
+        }
+
+    # ---------------- titles ----------------
+    @app.post("/api/titles")
+    def upsert_titles(body: list[TitleIn], s: SessionDep):
+        if len(body) > 5000:
+            raise HTTPException(413, "At most 5000 titles per request.")
+        for t in body:
+            row = s.get(Title, t.id) or Title(id=t.id, title=t.title)
+            row.title, row.kind = t.title, t.kind
+            row.year = t.year if t.year is not None else row.year
+            row.director = t.director or row.director
+            row.tmdb_id = t.tmdb_id if t.tmdb_id is not None else row.tmdb_id
+            row.meta = {**(row.meta or {}), **t.meta}
+            row.updated_at = now_ms()
+            s.add(row)
+        s.commit()
+        return {"upserted": len(body)}
+
+    @app.get("/api/titles/{tid}")
+    def get_title(tid: str, s: SessionDep) -> Title:
+        t = s.get(Title, tid)
+        if not t:
+            raise HTTPException(404, "No such title.")
+        return t
+
+    # ---------------- duels ----------------
+    @app.post("/api/profiles/{pid}/duels", status_code=201)
+    def add_duels(pid: str, body: list[DuelIn], s: SessionDep):
+        profile_or_404(s, pid)
+        added = 0
+        for d in body:
+            if d.winner_id == d.loser_id:
+                raise HTTPException(422, "A title cannot beat itself.")
+            if s.get(Duel, d.id):
+                continue
+            s.add(
+                Duel(
+                    id=d.id,
+                    profile_id=pid,
+                    winner_id=d.winner_id,
+                    loser_id=d.loser_id,
+                    created_at=d.created_at or now_ms(),
+                    derived=d.derived,
+                    source="derived" if d.derived else d.source,
+                )
+            )
+            added += 1
+        s.commit()
+        return {"added": added, "duplicates": len(body) - added}
+
+    @app.get("/api/profiles/{pid}/duels")
+    def list_duels(
+        pid: str, s: SessionDep, derived: bool | None = None, limit: int = Query(10000, le=100000)
+    ) -> list[Duel]:
+        profile_or_404(s, pid)
+        q = select(Duel).where(Duel.profile_id == pid)
+        if derived is not None:
+            q = q.where(Duel.derived == derived)
+        return list(s.exec(q.order_by(col(Duel.created_at)).limit(limit)))
+
+    # ---------------- ratings, likes, rankings (projections of synced records) ----------------
+    @app.get("/api/profiles/{pid}/ratings")
+    def ratings(pid: str, s: SessionDep):
+        profile_or_404(s, pid)
+        return {r.title_id: r.stars for r in s.exec(select(Rating).where(Rating.profile_id == pid))}
+
+    @app.get("/api/profiles/{pid}/likes")
+    def likes(pid: str, s: SessionDep) -> list[str]:
+        profile_or_404(s, pid)
+        return [x.title_id for x in s.exec(select(Like).where(Like.profile_id == pid))]
+
+    @app.get("/api/profiles/{pid}/watched")
+    def watched(pid: str, s: SessionDep) -> list[str]:
+        profile_or_404(s, pid)
+        return [x.title_id for x in s.exec(select(Watched).where(Watched.profile_id == pid))]
+
+    @app.get("/api/profiles/{pid}/rankings")
+    def rankings(pid: str, s: SessionDep):
+        profile_or_404(s, pid)
+        rows = s.exec(select(Ranking).where(Ranking.profile_id == pid).order_by(col(Ranking.position))).all()
+        kinds = {t.id: t.kind for t in s.exec(select(Title).where(col(Title.id).in_([r.title_id for r in rows])))}
+        out: dict[str, list[str]] = {"movie": [], "tv": []}
+        for r in rows:
+            k = kinds.get(r.title_id) or ("tv" if r.title_id.endswith("-tv") else "movie")
+            out[k].append(r.title_id)
+        return out
+
+    # ---------------- sync ----------------
+    @app.post("/api/sync")
+    def sync(body: SyncIn, s: SessionDep) -> SyncOut:
+        profile_or_404(s, body.profile_id)
+        return apply_sync(s, body)
+
+    app.include_router(make_router(lambda: client))
+    return app

@@ -40,7 +40,7 @@ dev-web:
 	cd $(WEB) && npx vite
 
 dev-api:
-	$(VPY) -m uvicorn api.app.main:app --reload --port 8000
+	$(VPY) -m uvicorn api.app.asgi:app --reload --port 8000
 
 bench:
 	@if [ -d bench ] && ls bench/*.py >/dev/null 2>&1; then for f in bench/*.py; do echo "== $$f"; $(VPY) $$f || exit 1; done; else echo "no benchmarks yet"; fi

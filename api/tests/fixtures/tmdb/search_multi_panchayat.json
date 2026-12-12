@@ -1,0 +1,230 @@
+{
+ "path": "search/multi",
+ "params": {
+  "query": "Panchayat",
+  "include_adult": "false",
+  "language": "en-US"
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "adult": false,
+    "backdrop_path": "/iZ8EtGAqKWZdRJPzWfFseNfVxjh.jpg",
+    "genre_ids": [
+     35,
+     18
+    ],
+    "id": 101352,
+    "name": "Panchayat",
+    "original_language": "hi",
+    "original_name": "पंचायत",
+    "overview": "Panchayat is a comedy-drama, which captures the journey of an engineering graduate Abhishek, who for lack of a better job option joins as secretary of a panchayat office in a remote village of Uttar Pradesh. Stuck between crazy villagers and a difficult village lifestyle Abhishek starts his job with the sole motivation of getting out of there as soon as possible, for which he even prepares for CAT.",
+    "popularity": 45.0724,
+    "poster_path": "/88SrKf1qnkhiCUp4HYkETyWPuoy.jpg",
+    "first_air_date": "2020-03-05",
+    "softcore": false,
+    "vote_average": 8.2,
+    "vote_count": 167,
+    "media_type": "tv",
+    "origin_country": [
+     "IN"
+    ]
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/tBYKkFJvE4kbiyjXYDrkCgdWJ6K.jpg",
+    "genre_ids": [
+     18,
+     36
+    ],
+    "id": 549573,
+    "title": "Panchayat",
+    "original_language": "ne",
+    "original_title": "पंचायत",
+    "overview": "A film that revolves around a girl who confronts social taboos of the Chhaupadi tradition, which prohibits Hindu women and girls from participating in normal family activities while menstruating as they are considered “impure”. Set in the seventies, the film’s title refers to Nepal’s Panchayat system of self-rule, which was abolished in 1990.",
+    "popularity": 0.3714,
+    "poster_path": "/1GD2zuxYtYEj9HbWZy2ge2UhA6D.jpg",
+    "release_date": "2017-12-31",
+    "softcore": false,
+    "video": false,
+    "vote_average": 9.5,
+    "vote_count": 2,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [],
+    "id": 1860738,
+    "title": "TVF PANCHAYAT",
+    "original_language": "en",
+    "original_title": "TVF PANCHAYAT",
+    "overview": "The show follows Abhishek Tripathi (Jitendra Kumar), an engineering graduate who takes a low-paying job as a gram panchayat secretary in the fictional Uttar Pradesh village of Phulera and gets pulled into everyday rural life and local politics.",
+    "popularity": 2.2507,
+    "poster_path": "/75PQWV4EkeuxFdBhrpq2gUjHh9D.jpg",
+    "release_date": "",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "id": 6559123,
+    "name": "Parsee Panchayat",
+    "original_name": "Parsee Panchayat",
+    "popularity": 0.0209,
+    "media_type": "person",
+    "gender": 0,
+    "known_for_department": "Crew",
+    "profile_path": null,
+    "known_for": [
+     {
+      "adult": false,
+      "backdrop_path": "/54r4t5worWb5cXONVWXWWaumODJ.jpg",
+      "id": 264157,
+      "title": "Sixth Happiness",
+      "original_title": "Sixth Happiness",
+      "overview": "Waris Hussein’s acclaimed drama is based on the autobiography of Firdaus Kanga, who stars in the lead role of Brit, a young man born with brittle bone disease, which causes him to have never grown beyond four feet tall. The film follows his sexual awakening whilst his family simultaneously disintegrates all around him. An extremely moving drama confronting stereotypes around disability, sexuality and race, featuring a powerhouse performance from Kanga.",
+      "poster_path": "/p0MFIZ4pLgv25BOuPdXFfrIMY0S.jpg",
+      "media_type": "movie",
+      "original_language": "en",
+      "genre_ids": [
+       18
+      ],
+      "popularity": 0.6884,
+      "release_date": "1998-10-02",
+      "softcore": false,
+      "video": false,
+      "vote_average": 4.8,
+      "vote_count": 5
+     }
+    ]
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     35,
+     18
+    ],
+    "id": 1316859,
+    "title": "Panchayat Jetty",
+    "original_language": "ml",
+    "original_title": "പഞ്ചായത്ത് ജെട്ടി",
+    "overview": "Kudungassery Village, where problems include insufficient public transport and cremation services. As local elections draw near, opposition chief Vallabhan capitalizes on these matters to confront the ruling party head, OK Krishnada.",
+    "popularity": 0.5801,
+    "poster_path": "/xz0iwqTb30AdH5Z6M9jSSm35K2s.jpg",
+    "release_date": "2024-07-26",
+    "softcore": false,
+    "video": false,
+    "vote_average": 5.3,
+    "vote_count": 3,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     35,
+     18
+    ],
+    "id": 1842072,
+    "title": "Panchayat: The Movie",
+    "original_language": "hi",
+    "original_title": "पंचायत: The Movie",
+    "overview": "A spin off film of the popular TVF web series.",
+    "popularity": 0.9068,
+    "poster_path": null,
+    "release_date": "",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/87F0DTZwqE4XvMy1YKGIqdCh9Gj.jpg",
+    "genre_ids": [
+     18,
+     35
+    ],
+    "id": 894749,
+    "title": "Jayamma Panchayathi",
+    "original_language": "te",
+    "original_title": "జయమ్మ పంచాయతీ",
+    "overview": "A fierce Jayamma hails from a well off family but she needs funds for her husband’s heart surgery. Will she manage to get what she seeks?",
+    "popularity": 0.5033,
+    "poster_path": "/7YaK8gaAInlBizx0BDkZ7piKVH9.jpg",
+    "release_date": "2022-05-06",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.0,
+    "vote_count": 1,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     18
+    ],
+    "id": 78756,
+    "title": "Katta Panchayathu",
+    "original_language": "en",
+    "original_title": "Katta Panchayathu",
+    "overview": "",
+    "popularity": 0.3709,
+    "poster_path": null,
+    "release_date": "1996-06-07",
+    "softcore": false,
+    "video": false,
+    "vote_average": 10.0,
+    "vote_count": 1,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [],
+    "id": 722369,
+    "title": "Oor Panchayathu",
+    "original_language": "ta",
+    "original_title": "ஊர் பஞ்சாயத்து",
+    "overview": "Siva is the foster son of a respectable village elder. The village elder wishes to get his granddaughter married to Siva. But Siva incurs the wrath of the village elder's son-in-law when the villagers unanimously elect him head of the village panchayat. The anger turns into suspicion when Siva gives shelter to a woman named Thamarai and her new-born baby. Siva's kindness is misinterpreted, and even his lover shuns him.",
+    "popularity": 0.3607,
+    "poster_path": "/xXCM9I0chnkZays42SXBQZeo6hZ.jpg",
+    "release_date": "1992-05-29",
+    "softcore": false,
+    "video": false,
+    "vote_average": 9.0,
+    "vote_count": 1,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [],
+    "id": 1187191,
+    "title": "Rudra Gadee Pelli Panchayate",
+    "original_language": "en",
+    "original_title": "Rudra Gadee Pelli Panchayate",
+    "overview": "A village story started with the marriage proposal of a boy (Hero) Rudra. and later it goes to the love track between him and his maradhal (Heroine) Parvathy. And lends with how he gained his love with the help of his friends",
+    "popularity": 0.0082,
+    "poster_path": null,
+    "release_date": "",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0,
+    "media_type": "movie"
+   }
+  ],
+  "total_pages": 1,
+  "total_results": 10
+ }
+}

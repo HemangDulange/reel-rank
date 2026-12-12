@@ -1,0 +1,449 @@
+{
+ "path": "movie/238/recommendations",
+ "params": {
+  "page": "1",
+  "language": "en-US"
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "adult": false,
+    "backdrop_path": "/pGzqRKrYeK4LogoysNro0vG8d8N.jpg",
+    "genre_ids": [
+     18,
+     80
+    ],
+    "id": 240,
+    "title": "The Godfather Part II",
+    "original_language": "en",
+    "original_title": "The Godfather Part II",
+    "overview": "In the continuing saga of the Corleone crime family, a young Vito Corleone grows up in Sicily and in 1910s New York. In the 1950s, Michael Corleone attempts to expand the family business into Las Vegas, Hollywood and Cuba.",
+    "popularity": 29.6974,
+    "poster_path": "/8a1lJs7mFyGhGhZZDT1azJUoQiZ.jpg",
+    "release_date": "1974-12-20",
+    "softcore": false,
+    "video": false,
+    "vote_average": 8.575,
+    "vote_count": 14733,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/zNnjHLDtV8Ti3aworltaeaLMov4.jpg",
+    "genre_ids": [
+     80,
+     18,
+     53
+    ],
+    "id": 242,
+    "title": "The Godfather Part III",
+    "original_language": "en",
+    "original_title": "The Godfather Part III",
+    "overview": "In the midst of trying to legitimize his business dealings in 1979 New York and Italy, aging mafia don, Michael Corleone seeks forgiveness for his sins while taking a young protege under his wing.",
+    "popularity": 16.6987,
+    "poster_path": "/lm3pQ2QoQ16pextRsmnUbG2onES.jpg",
+    "release_date": "1990-12-25",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.412,
+    "vote_count": 7252,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/ggzzn1Hf4zBz1VVywpQhGtDxKtA.jpg",
+    "genre_ids": [
+     18,
+     80
+    ],
+    "id": 1607,
+    "title": "A Bronx Tale",
+    "original_language": "en",
+    "original_title": "A Bronx Tale",
+    "overview": "Set in the Bronx during the tumultuous 1960s, an adolescent boy is torn between his honest, working-class father and a violent yet charismatic crime boss. Complicating matters is the youngster's growing attraction - forbidden in his neighborhood - for a beautiful black girl.",
+    "popularity": 8.8754,
+    "poster_path": "/7Obzc6svsHSR1za0LqzkpwFsEhw.jpg",
+    "release_date": "1993-10-01",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.908,
+    "vote_count": 3115,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/iZGiMD0p1M2AOmzKknFo5bkuz94.jpg",
+    "genre_ids": [
+     80,
+     18
+    ],
+    "id": 524,
+    "title": "Casino",
+    "original_language": "en",
+    "original_title": "Casino",
+    "overview": "In Las Vegas, two best friends—a casino executive and a Mafia enforcer—compete for a gambling empire and a fast-living, fast-loving socialite.",
+    "popularity": 11.9396,
+    "poster_path": "/gziIkUSnYuj9ChCi8qOu2ZunpSC.jpg",
+    "release_date": "1995-11-22",
+    "softcore": false,
+    "video": false,
+    "vote_average": 8.002,
+    "vote_count": 6953,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/wJLTRnFKAVDDD7ci2L1eVnNJ7aI.jpg",
+    "genre_ids": [
+     80,
+     36,
+     53
+    ],
+    "id": 446791,
+    "title": "All the Money in the World",
+    "original_language": "en",
+    "original_title": "All the Money in the World",
+    "overview": "The story of the kidnapping of 16-year-old John Paul Getty III and the desperate attempt by his devoted mother to convince his billionaire grandfather Jean Paul Getty to pay the ransom.",
+    "popularity": 6.8993,
+    "poster_path": "/q6nE9Hf0ezszjI4DbCxwzQ73MMy.jpg",
+    "release_date": "2017-12-21",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.489,
+    "vote_count": 2517,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/iveeHEGtkq0dBJZtOcoK650sZ6x.jpg",
+    "genre_ids": [
+     80,
+     18
+    ],
+    "id": 1013601,
+    "title": "The Alto Knights",
+    "original_language": "en",
+    "original_title": "The Alto Knights",
+    "overview": "Two of New York's most notorious organized crime bosses, Frank Costello and Vito Genovese, vie for control of the city's streets. Once the best of friends, petty jealousies and a series of betrayals place them on a deadly collision course that will reshape the Mafia (and America) forever.",
+    "popularity": 5.9289,
+    "poster_path": "/epGF8vv3caKLm6X8PKbD5xirFLa.jpg",
+    "release_date": "2025-03-19",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.237,
+    "vote_count": 501,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/1RDto0tLo8Fhq7OcwgDaM7nECb7.jpg",
+    "genre_ids": [
+     80,
+     18,
+     36
+    ],
+    "id": 398978,
+    "title": "The Irishman",
+    "original_language": "en",
+    "original_title": "The Irishman",
+    "overview": "Pennsylvania, 1956. Frank Sheeran, a war veteran of Irish origin who works as a truck driver, accidentally meets mobster Russell Bufalino. Once Frank becomes his trusted man, Bufalino sends him to Chicago with the task of helping Jimmy Hoffa, a powerful union leader related to organized crime, with whom Frank will maintain a close friendship for nearly twenty years.",
+    "popularity": 13.7571,
+    "poster_path": "/mbm8k3GFhXS0ROd9AD1gqYbIFbM.jpg",
+    "release_date": "2019-11-01",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.565,
+    "vote_count": 7925,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/8OCo2aJRWcdnzKkzqplP1V0sgYU.jpg",
+    "genre_ids": [
+     80,
+     18,
+     36
+    ],
+    "id": 259695,
+    "title": "Live by Night",
+    "original_language": "en",
+    "original_title": "Live by Night",
+    "overview": "A group of Boston-bred gangsters set up shop in balmy Florida during the Prohibition era, facing off against the competition and the Ku Klux Klan.",
+    "popularity": 4.6779,
+    "poster_path": "/bkd46T4RplawnDjpHoI8mhzTLks.jpg",
+    "release_date": "2016-12-25",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.3,
+    "vote_count": 1468,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/bdevgK9EAitedDkROxhREXbuW4y.jpg",
+    "genre_ids": [
+     80,
+     18
+    ],
+    "id": 33357,
+    "title": "The Valachi Papers",
+    "original_language": "en",
+    "original_title": "The Valachi Papers",
+    "overview": "When Joe Valachi has a price put on his head by Don Vito Genovese, he must take desperate steps to protect himself while in prison. An unsuccessful attempt to slit his throat puts him over the edge to break the sacred code of silence.",
+    "popularity": 2.2601,
+    "poster_path": "/6c5Nz4FX2VNdiDsj8iip0aNGW6I.jpg",
+    "release_date": "1972-01-06",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.52,
+    "vote_count": 124,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/6qgSKYgkHLL0vAVbsqRfo8KmZgL.jpg",
+    "genre_ids": [
+     18,
+     80
+    ],
+    "id": 769,
+    "title": "GoodFellas",
+    "original_language": "en",
+    "original_title": "GoodFellas",
+    "overview": "The true story of Henry Hill, a half-Irish, half-Sicilian Brooklyn kid who is adopted by neighbourhood gangsters at an early age and climbs the ranks of a Mafia family under the guidance of Jimmy Conway.",
+    "popularity": 26.0863,
+    "poster_path": "/9OkCLM73MIU2CrKZbqiT8Ln1wY2.jpg",
+    "release_date": "1990-09-12",
+    "softcore": false,
+    "video": false,
+    "vote_average": 8.451,
+    "vote_count": 15157,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/sblTwYXpm6Nrl4qewg3526lBdlK.jpg",
+    "genre_ids": [
+     28,
+     12,
+     80,
+     53
+    ],
+    "id": 479,
+    "title": "Shaft",
+    "original_language": "en",
+    "original_title": "Shaft",
+    "overview": "New York police detective John Shaft arrests Walter Wade Jr. for a racially motivated slaying. But the only eyewitness disappears, and Wade jumps bail for Switzerland. Two years later Wade returns to face trial, confident his money and influence will get him acquitted -- especially since he's paid a drug kingpin to kill the witness.",
+    "popularity": 6.6352,
+    "poster_path": "/pn7AE658mAHDS5xOinIeIOF7zBE.jpg",
+    "release_date": "2000-06-15",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.026,
+    "vote_count": 1551,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/k23FPWl97XKpJ1oTaDyADzxWxs6.jpg",
+    "genre_ids": [
+     80,
+     18,
+     9648,
+     53
+    ],
+    "id": 169917,
+    "title": "A Walk Among the Tombstones",
+    "original_language": "en",
+    "original_title": "A Walk Among the Tombstones",
+    "overview": "Private investigator Matthew Scudder is hired by a drug kingpin to find out who kidnapped and murdered his wife.",
+    "popularity": 6.235,
+    "poster_path": "/euPgyPsiNFp6gOBB7nUFxvN5ZaY.jpg",
+    "release_date": "2014-09-18",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.349,
+    "vote_count": 3162,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/uQqQvmptJLPTcWDrZXn22p7j7s3.jpg",
+    "genre_ids": [
+     28,
+     80,
+     53,
+     18
+    ],
+    "id": 395990,
+    "title": "Death Wish",
+    "original_language": "en",
+    "original_title": "Death Wish",
+    "overview": "A mild-mannered father is transformed into a killing machine after his family is torn apart by a violent act.",
+    "popularity": 7.5853,
+    "poster_path": "/g0eEEZAqMf98ULQnoiORuazjOpn.jpg",
+    "release_date": "2018-03-01",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.237,
+    "vote_count": 2943,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/tjdjDn10yDK5R7b6HdwtTASqwmE.jpg",
+    "genre_ids": [
+     80,
+     18,
+     53
+    ],
+    "id": 27579,
+    "title": "The American",
+    "original_language": "en",
+    "original_title": "The American",
+    "overview": "Dispatched to a small Italian town to await further orders, assassin Jack embarks on a double life that may be more relaxing than is good for him.",
+    "popularity": 4.2,
+    "poster_path": "/5OEOsRaBsSxD0qBtAhus0iKDzr.jpg",
+    "release_date": "2010-08-31",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.016,
+    "vote_count": 1615,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/aU4X43pt0c640CO0vn1WZrQ3i4C.jpg",
+    "genre_ids": [
+     80,
+     18
+    ],
+    "id": 23196,
+    "title": "South Central",
+    "original_language": "en",
+    "original_title": "South Central",
+    "overview": "During a 10-year sentence for murdering the leader of a rival South Central Los Angeles gang, Bobby Johnson finds religion and rehabilitation with the help of Muslim inmate Ali. Upon his release, Bobby returns home to find that his young son, Jimmie, has joined the Deuces, his old crew. Tensions rise as Bobby struggles to convince Jimmie to leave the gang that was his only family during the painful years his absent father spent behind bars.",
+    "popularity": 2.1031,
+    "poster_path": "/huOFp6gtLYVGZw585fWLabQrzrL.jpg",
+    "release_date": "1992-09-18",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.7,
+    "vote_count": 108,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/nw0xlXxry89BlsErsuOMSIuxloq.jpg",
+    "genre_ids": [
+     80,
+     28,
+     18
+    ],
+    "id": 42807,
+    "title": "The Newton Boys",
+    "original_language": "en",
+    "original_title": "The Newton Boys",
+    "overview": "The story of the Newton gang, the most successful bank robbers in history, owing to their good planning and minimal violence.",
+    "popularity": 2.2241,
+    "poster_path": "/v3VuDClmFZNjfI6YLTkeinae9HK.jpg",
+    "release_date": "1998-03-26",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.1,
+    "vote_count": 209,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/kwGvFyRtGSSm8AFfnRNXoZTQmJj.jpg",
+    "genre_ids": [
+     80,
+     18
+    ],
+    "id": 1008409,
+    "title": "The Bikeriders",
+    "original_language": "en",
+    "original_title": "The Bikeriders",
+    "overview": "After a chance encounter, headstrong Kathy is drawn to Benny, member of Midwestern motorcycle club the Vandals. As the club transforms into a dangerous underworld of violence, Benny must choose between Kathy and his loyalty to the club.",
+    "popularity": 6.6134,
+    "poster_path": "/ApMuukdDAOR2rgaFDZIcjfigi64.jpg",
+    "release_date": "2024-06-19",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.691,
+    "vote_count": 1283,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/tYjyk4Ij7CwVOn2ovcXdRYffR9k.jpg",
+    "genre_ids": [
+     80,
+     18
+    ],
+    "id": 364150,
+    "title": "The Godfather Trilogy: 1901-1980",
+    "original_language": "en",
+    "original_title": "The Godfather Trilogy: 1901-1980",
+    "overview": "Following the release of Part III in 1990, Coppola, Barry Malkin, and Walter Murch edited the three films into chronological order to create this nearly ten-hour epic, incorporating scenes not part of the theatrical releases.",
+    "popularity": 2.5922,
+    "poster_path": "/w9KSuRoUPyWOIoybwW7zyYoHhsF.jpg",
+    "release_date": "1992-10-21",
+    "softcore": false,
+    "video": true,
+    "vote_average": 8.876,
+    "vote_count": 193,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/qB9wshRySHgN2MibLOlsW6YalqD.jpg",
+    "genre_ids": [
+     9648,
+     53,
+     80
+    ],
+    "id": 945729,
+    "title": "A Haunting in Venice",
+    "original_language": "en",
+    "original_title": "A Haunting in Venice",
+    "overview": "Celebrated sleuth Hercule Poirot, now retired and living in self-imposed exile in Venice, reluctantly attends a Halloween séance at a decaying, haunted palazzo. When one of the guests is murdered, the detective is thrust into a sinister world of shadows and secrets.",
+    "popularity": 7.8655,
+    "poster_path": "/l6iwxT0NbVw6QiF08YTIuTnXS82.jpg",
+    "release_date": "2023-09-13",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.556,
+    "vote_count": 3061,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/3pYudqkEC8rkjqpBw8pqoLUtGHe.jpg",
+    "genre_ids": [
+     80,
+     53,
+     18
+    ],
+    "id": 11524,
+    "title": "Thief",
+    "original_language": "en",
+    "original_title": "Thief",
+    "overview": "Frank is an expert professional safecracker, specialized in high-profile diamond heists. He plans to use his ill-gotten income to retire from crime and build a nice life for himself complete with a home, wife and kids. To accelerate the process, he signs on with a top gangster for a big score.",
+    "popularity": 5.1328,
+    "poster_path": "/bpjRGwfYJ71bU0hNhLIz7g3t6Oy.jpg",
+    "release_date": "1981-03-27",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.253,
+    "vote_count": 955,
+    "media_type": "movie"
+   }
+  ],
+  "total_pages": 42,
+  "total_results": 828
+ }
+}

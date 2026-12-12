@@ -1,0 +1,15 @@
+{
+ "path": "search/movie",
+ "params": {
+  "query": "zzqqxx no such film",
+  "include_adult": "false",
+  "language": "en-US"
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [],
+  "total_pages": 1,
+  "total_results": 0
+ }
+}
