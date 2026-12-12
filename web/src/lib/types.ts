@@ -62,3 +62,30 @@ export interface RecCacheEntry {
 export type PosterMode = 'real' | 'drawn';
 
 export const emptyState = (): RankState => ({ v: 1, m: {}, order: [], custom: [], removed: [] });
+
+/** One answered comparison: w was preferred over l. Derived duels are implied by an imported ranking. */
+export interface DuelRecord {
+  id: string;
+  w: string;
+  l: string;
+  at: number;
+  derived?: boolean;
+  source?: 'duel' | 'derived' | 'stars' | 'letterboxd';
+}
+
+export type Entity = 'meta' | 'title' | 'kv' | 'poster' | 'hidden' | 'duel';
+
+/** A record change exchanged with the backend (/api/sync). */
+export interface Change {
+  entity: Entity;
+  key: string;
+  value: unknown;
+  deleted: boolean;
+  updated_at: number;
+}
+
+/** When and by which client a record was last written. */
+export interface Stamp {
+  t: number;
+  c: string;
+}

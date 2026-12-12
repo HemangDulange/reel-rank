@@ -7,7 +7,7 @@
  * so ratings do the coarse sorting and duels only order titles within a star bucket.
  */
 import { FILMS } from '../data/catalog';
-import type { Kind, Meta, RankState, Title } from './types';
+import type { DuelRecord, Kind, Meta, RankState, Title } from './types';
 
 export const slug = (s: string): string =>
   s.toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
@@ -175,4 +175,25 @@ export function rankByDuels<T>(items: T[], prefer: (a: T, b: T) => boolean): { o
     order.splice(lo, 0, it);
   }
   return { order, duels };
+}
+
+/**
+ * Pairwise comparisons implied by an existing ranking (e.g. one imported from v1), flagged as derived.
+ * Every title is paired with the titles 1, 2, 4, 8, … places below it in its own kind's ranking: O(n log n) pairs
+ * that pin down the whole order (adjacent pairs alone already do) while giving the model comparisons at every scale.
+ * Ids are deterministic, so deriving twice never duplicates.
+ */
+export function deriveDuels(state: RankState, idx: Index, at: number): DuelRecord[] {
+  const out: DuelRecord[] = [];
+  for (const k of ['movie', 'tv'] as const) {
+    const ids = kindIds(state, idx, k);
+    for (let i = 0; i < ids.length; i++) {
+      for (let gap = 1; i + gap < ids.length; gap *= 2) {
+        const w = ids[i];
+        const l = ids[i + gap];
+        out.push({ id: `derived:${w}>${l}`, w, l, at, derived: true, source: 'derived' });
+      }
+    }
+  }
+  return out;
 }

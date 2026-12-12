@@ -9,6 +9,36 @@ import { ImportError, parseImportFile } from './lib/migrate';
 import { kindOf } from './lib/ranking';
 import { useRoute, useStore } from './lib/useStore';
 
+function ProfilePicker() {
+  const s = useStore();
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState('');
+  const active = s.activeProfile();
+  if (naming) {
+    return (
+      <form className="profform" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { void s.useProfile({ create: name.trim() }); setNaming(false); setName(''); } }}>
+        <input id="profName" autoFocus placeholder="Profile name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-label="New profile name" />
+        <button className="btn" type="submit">Create</button>
+        <button className="btn" type="button" onClick={() => setNaming(false)}>Cancel</button>
+      </form>
+    );
+  }
+  return (
+    <label className="profile">
+      <span>Profile</span>
+      <select id="profile" value={active ?? ''} onChange={(e) => {
+        const v = e.target.value;
+        if (v === '+') setNaming(true);
+        else { const p = s.profiles?.find((x) => x.id === v); if (p) void s.useProfile(p); }
+      }}>
+        {!active && <option value="">This browser only</option>}
+        {(s.profiles || []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        <option value="+">New profile…</option>
+      </select>
+    </label>
+  );
+}
+
 type Confirm = { title: string; text: string; yes: () => void; yesLabel?: string } | null;
 
 export default function App() {
@@ -52,8 +82,8 @@ export default function App() {
       setCopyText(t);
     }
   };
-  const doExport = () => {
-    const blob = new Blob([JSON.stringify(s.exportData(), null, 1)], { type: 'application/json' });
+  const doExport = async () => {
+    const blob = new Blob([JSON.stringify(await s.exportData(), null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'reelrank-export.json';
@@ -92,6 +122,7 @@ export default function App() {
               ))}
             </nav>
             <div className="acts">
+              {s.profiles && <ProfilePicker />}
               <span className="save" id="save" aria-live="polite">{s.saveStatus}</span>
               {s.posterMode === 'real' && pp.active && <span className="save" id="pstat">Posters: {pp.loaded}/{pp.total} loaded</span>}
               <button className="btn" id="undo" disabled={!s.undoStack.length} onClick={() => s.undo()}>Undo</button>

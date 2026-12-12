@@ -50,7 +50,9 @@ describe('Repository (IndexedDB)', () => {
       },
     });
     await r.replaceAll(snap);
-    expect(await r.load()).toEqual(snap);
+    const { duels, ...rest } = snap;
+    expect(duels).toEqual([]);
+    expect(await r.load()).toEqual(rest);
   });
 
   it('keeps the newest recommendation lists only', async () => {

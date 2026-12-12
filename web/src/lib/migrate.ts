@@ -4,7 +4,7 @@
  * Anything malformed is dropped record by record instead of failing the whole import.
  */
 import type { Snapshot } from './storage/repository';
-import type { Meta, PosterEntry, RankState, RecCacheEntry, Title } from './types';
+import type { DuelRecord, Meta, PosterEntry, RankState, RecCacheEntry, Title } from './types';
 import { emptyState } from './types';
 
 export class ImportError extends Error {}
@@ -81,7 +81,14 @@ export function migrateV1Export(json: unknown): Snapshot {
       }
     }
     const hidden = Array.isArray(data['reelrank-hidden-v1']) ? (data['reelrank-hidden-v1'] as unknown[]).filter(str) : [];
+    const duels: DuelRecord[] = [];
+    for (const d of Array.isArray(data['reelrank-duels-v2']) ? data['reelrank-duels-v2'] : []) {
+      if (isObj(d) && str(d.id) && str(d.w) && str(d.l) && d.w !== d.l && typeof d.at === 'number') {
+        duels.push({ id: d.id, w: d.w, l: d.l, at: d.at, derived: d.derived === true, source: d.derived === true ? 'derived' : 'duel' });
+      }
+    }
     return {
+      duels,
       state: migrateState(data['reelrank-v1']),
       posters: migratePosters(data),
       recs,

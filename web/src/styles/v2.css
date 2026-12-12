@@ -1,3 +1,6 @@
 /* v2-only additions, in v1's visual language. */
 .toast{display:flex;align-items:center;gap:12px}
 .toastundo{border:0;background:#2a0a10;color:var(--ink);border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
+.profile{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.profile select,.profform input{min-height:44px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 10px;color:var(--ink)}
+.profform{display:inline-flex;gap:6px;align-items:center}

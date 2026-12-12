@@ -5,14 +5,15 @@
  */
 import { COLLECTIONS } from '../data/catalog';
 import {
-  answerDuel, buildIndex, duelDone, filmId, insertCandidate, isSeen, kindIds, kindOf, kindWord, meta, moveInKind,
+  answerDuel, buildIndex, deriveDuels, duelDone, duelMid, filmId, insertCandidate, isSeen, kindIds, kindOf, kindWord, meta, moveInKind,
   nextCandidate, poolFor, rankNo, reorderKind, setMeta, startDuel, stars, type Duel, type Index,
 } from './ranking';
 import { recKey, scoreRecs, seeds, type Rec } from './recs';
 import type { Snapshot } from './storage/repository';
-import { Repository } from './storage/repository';
+import { DB_NAME, Repository } from './storage/repository';
+import { api, statusText, Syncer, type Profile, type TitleUpload } from './sync';
 import { compact, IMG, lookupTitle, tmdb } from './tmdb';
-import type { Kind, Meta, PosterEntry, PosterMode, RankState, RecCacheEntry, Title, TmdbItem } from './types';
+import type { DuelRecord, Kind, Meta, PosterEntry, PosterMode, RankState, RecCacheEntry, Title, TmdbItem } from './types';
 import { emptyState } from './types';
 
 const WEEK = 7 * 864e5;
@@ -79,6 +80,11 @@ export class AppStore {
   version = 0;
   lists = new Map<string, ListState>();
   private repo: Repository | null = null;
+  syncer: Syncer | null = null;
+  /** Backend profiles (null = backend not reachable). */
+  profiles: Profile[] | null = null;
+  dbName = DB_NAME;
+  duelCount = 0;
   private writing: Promise<void> = Promise.resolve();
   private listeners = new Set<() => void>();
   private emitQueued = false;
@@ -110,11 +116,20 @@ export class AppStore {
     }, 30);
   }
 
-  async init(repo?: Repository | null): Promise<void> {
+  async init(repo?: Repository | null, opts: { sync?: boolean } = {}): Promise<void> {
     try {
-      this.repo = repo === undefined ? await Repository.open() : repo;
+      if (repo === undefined) {
+        this.dbName = (typeof localStorage !== 'undefined' && localStorage.getItem('reelrank-active-db')) || DB_NAME;
+        this.repo = await Repository.open(this.dbName);
+      } else this.repo = repo;
       if (this.repo) this.applySnapshot(await this.repo.load());
       this.saveStatus = Object.keys(this.state.m).length || this.state.order.length ? 'Saved in this browser' : 'Nothing rated yet';
+      if (this.repo) {
+        this.syncer = new Syncer(this.repo, { onRemote: () => this.reloadFromRepo(), onStatus: () => this.onSyncStatus(), titles: () => this.titleUploads() });
+        await this.syncer.init();
+        await this.backfillDerived();
+        this.duelCount = (await this.repo.duels()).length;
+      }
     } catch {
       this.repo = null;
       this.saveStatus = 'Storage unavailable: changes last until you close the tab';
@@ -122,6 +137,87 @@ export class AppStore {
     this.ready = true;
     this.emit();
     this.queueAllPosters();
+    if (opts.sync !== false && this.syncer) {
+      this.syncer.start();
+      void this.loadProfiles();
+    }
+  }
+
+  /* ---------------- backend profiles and sync ---------------- */
+  private onSyncStatus(): void {
+    if (this.syncer && this.syncer.profileId) this.saveStatus = statusText(this.syncer.status);
+    this.emitSoon();
+  }
+  private async reloadFromRepo(): Promise<void> {
+    if (!this.repo) return;
+    const prevDuel = this.duel;
+    this.applySnapshot(await this.repo.load());
+    this.duelCount = (await this.repo.duels()).length;
+    this.duel = prevDuel;
+    this.emitSoon();
+  }
+  async loadProfiles(): Promise<void> {
+    const h = await api.health();
+    try {
+      this.profiles = h ? await api.profiles() : null;
+    } catch {
+      this.profiles = null;
+    }
+    this.emitSoon();
+  }
+  /** Switch to (or create) a backend profile. The first profile chosen takes over this browser's existing data. */
+  async useProfile(p: Profile | { create: string }): Promise<void> {
+    const prof = 'create' in p ? await api.createProfile(p.create) : p;
+    const map: Record<string, string> = JSON.parse(localStorage.getItem('reelrank-dbs') || '{}');
+    let db = map[prof.id];
+    if (!db) {
+      db = this.syncer?.profileId ? `${DB_NAME}-${prof.id}` : this.dbName;
+      map[prof.id] = db;
+      localStorage.setItem('reelrank-dbs', JSON.stringify(map));
+    }
+    localStorage.setItem('reelrank-active-db', db);
+    if (db !== this.dbName) {
+      this.syncer?.stop();
+      this.repo?.close();
+      this.undoStack = [];
+      this.duel = null;
+      this.skip.clear();
+      await this.init();
+    }
+    if (this.syncer && this.syncer.profileId !== prof.id) await this.syncer.link(prof);
+    await this.loadProfiles();
+    this.toast(`Using profile ${prof.name}`);
+  }
+  activeProfile(): string | null {
+    return this.syncer?.profileId ?? null;
+  }
+  private titleUploads(): TitleUpload[] {
+    return this.idx.list.map((f) => {
+      const e = this.posters[f.id] || {};
+      const meta: Record<string, unknown> = {};
+      if (e.g) meta.g = e.g;
+      if (e.va) meta.va = e.va;
+      if (e.ov) meta.ov = e.ov;
+      if (e.pp) meta.pp = e.pp;
+      return { id: f.id, title: f.t, year: f.y, kind: kindOf(f), director: f.d || '', tmdb_id: e.tm ?? f.tm ?? null, meta };
+    });
+  }
+
+  /* ---------------- duel log ---------------- */
+  /** Every answer is kept: it is the preference model's training data. */
+  private logDuels(ds: DuelRecord[]): void {
+    if (!this.repo || !ds.length) return;
+    void this.repo.addDuels(ds).then((n) => {
+      this.duelCount += n;
+      this.syncer?.schedule();
+    });
+  }
+  /** Rankings that existed before duels were logged (v1 data, imports) get implied comparisons, once. */
+  private async backfillDerived(): Promise<void> {
+    if (!this.repo || !this.state.order.length) return;
+    if (await this.repo.getKv('derivedDone')) return;
+    await this.repo.addDuels(deriveDuels(this.state, this.idx, Date.now()));
+    await this.repo.setKv('derivedDone', true);
   }
 
   private applySnapshot(s: Snapshot): void {
@@ -149,6 +245,11 @@ export class AppStore {
     this.emit();
   }
 
+  /** Called after every local write. */
+  private afterWrite(): void {
+    this.syncer?.schedule();
+  }
+
   private persist(prev: RankState, next: RankState): void {
     if (!this.repo) return;
     const repo = this.repo;
@@ -156,7 +257,8 @@ export class AppStore {
       .then(() => repo.saveState(prev, next))
       .then(
         () => {
-          this.saveStatus = 'Saved in this browser';
+          if (!this.syncer?.profileId) this.saveStatus = 'Saved in this browser';
+          this.afterWrite();
         },
         () => {
           this.saveStatus = "Couldn't save: storage is full or blocked";
@@ -241,6 +343,10 @@ export class AppStore {
   }
   duelPick(candWins: boolean): void {
     if (!this.duel) return;
+    const other = this.duel.pool[duelMid(this.duel)];
+    const at = Date.now();
+    const id = 'd-' + (globalThis.crypto?.randomUUID?.() ?? at.toString(36) + Math.random().toString(36).slice(2));
+    this.logDuels([candWins ? { id, w: this.duel.cand, l: other, at, source: 'duel' } : { id, w: other, l: this.duel.cand, at, source: 'duel' }]);
     this.duel = answerDuel(this.duel, candWins);
     if (duelDone(this.duel)) this.insertCand();
     else this.emit();
@@ -424,7 +530,7 @@ export class AppStore {
       this.posters[id] = c
         ? { tm: c.tm, k: c.k, pp: c.pp, ov: c.ov || '', g: c.g, va: c.va, ...keep }
         : { none: true, at: Date.now(), ...keep };
-      void this.repo?.putPoster(id, this.posters[id]);
+      void this.repo?.putPoster(id, this.posters[id]).then(() => this.syncer?.schedule(5000));
     }
     this.emitSoon();
   }
@@ -597,7 +703,14 @@ export class AppStore {
 
   /* ---------------- import / export ---------------- */
   async importSnapshot(s: Snapshot): Promise<void> {
-    if (this.repo) await this.repo.replaceAll(s);
+    if (this.repo) {
+      await this.repo.replaceAll(s);
+      await this.repo.addDuels(s.duels || []);
+      await this.repo.addDuels(deriveDuels(s.state, buildIndex(s.state), Date.now()));
+      await this.repo.setKv('derivedDone', true);
+      this.duelCount = (await this.repo.duels()).length;
+      this.syncer?.schedule(300);
+    }
     this.applySnapshot(s);
     this.undoStack = [];
     this.duel = null;
@@ -608,12 +721,13 @@ export class AppStore {
     this.emit();
     this.queueAllPosters();
   }
-  exportData(): unknown {
+  async exportData(): Promise<unknown> {
     return {
       format: 'reelrank-export', version: 1, app: 'reel-rank-v2', exportedAt: new Date().toISOString(),
       data: {
         'reelrank-v1': this.state, 'reelrank-tmdb-v1': this.posters, 'reelrank-recs-v1': this.recs,
         'reelrank-hidden-v1': [...this.hidden], 'reelrank-poster-mode': this.posterMode,
+        'reelrank-duels-v2': this.repo ? await this.repo.duels() : [],
       },
     };
   }

@@ -54,4 +54,10 @@ describe('Import from v1', () => {
     const again = migrateV1Export({ format: 'reelrank-export', version: 1, data: { 'reelrank-v1': s.state, 'reelrank-tmdb-v1': s.posters, 'reelrank-recs-v1': s.recs, 'reelrank-hidden-v1': s.hidden, 'reelrank-poster-mode': s.posterMode } });
     expect(again).toEqual(s);
   });
+  it('carries duels in v2 exports and drops malformed ones', () => {
+    const s = migrateV1Export({ ...exportFile, data: { ...exportFile.data, 'reelrank-duels-v2': [
+      { id: 'd1', w: 'a', l: 'b', at: 1 }, { id: 'd2', w: 'a', l: 'a', at: 2 }, { id: 'x', w: 'c', l: 'd', at: 3, derived: true }, { w: 'q' },
+    ] } });
+    expect(s.duels).toEqual([{ id: 'd1', w: 'a', l: 'b', at: 1, derived: false, source: 'duel' }, { id: 'x', w: 'c', l: 'd', at: 3, derived: true, source: 'derived' }]);
+  });
 });
