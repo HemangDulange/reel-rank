@@ -29,7 +29,7 @@
 .line .shift.rise text{fill:var(--mint)}
 /* leaderboard */
 .lb{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:6px}
-.lbrow{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+.lbxrow{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
 .lbrow:hover{border-color:var(--muted)}
 .lbt b,.lbv b{display:block}
 .lbv{text-align:right}
@@ -37,3 +37,34 @@
 .ttlink{margin-top:14px}
 .ttlink .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 .statgrid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+
+/* ---------- Letterboxd import ---------- */
+.lbsheet{width:min(720px,100%);max-height:88vh;overflow:auto}
+.lbh{margin:18px 0 8px}
+.err{color:var(--rose);margin-top:10px}
+.linkbtn{background:none;border:0;padding:8px 0;color:var(--mint);cursor:pointer;font-weight:600;text-decoration:underline}
+.lbreview,.lbauto{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lbauto{font-size:14px;gap:4px;max-height:260px;overflow:auto;margin-bottom:8px}
+.lbauto label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.lbxrow{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lbfilm{margin-bottom:6px}
+.lbopts{display:grid;gap:4px}
+.lbopt{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:36px;font-size:14px}
+.lbopt img,.lbnoimg{width:28px;height:42px;border-radius:4px;object-fit:cover;background:var(--panel);flex:none}
+.lbopt input,.lbauto input{accent-color:var(--gold);width:18px;height:18px;flex:none}
+
+/* ---------- taste match ---------- */
+.lbl{display:block;font-size:13px;color:var(--muted);margin:6px 0 4px}
+.inp{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+#tasteResult{margin-top:18px;display:grid;gap:18px}
+.tastehead{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.tastescore{font-family:"Bebas Neue",Impact,sans-serif;font-size:96px;line-height:.9;color:var(--gold);font-variant-numeric:tabular-nums}
+.tastescore small{font-size:28px;color:var(--muted)}
+.tastecomp{margin:10px 0 0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.titem{flex-wrap:wrap}
+.tbars{display:grid;gap:2px;width:120px;flex:none}
+.tbars>span{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.tbars>span:after{content:none}
+.tbar{display:block;height:6px;border-radius:3px;background:var(--mint)}
+.tbars>span:nth-child(2) .tbar{background:var(--rose)}

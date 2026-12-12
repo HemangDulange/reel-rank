@@ -127,3 +127,22 @@ def test_compatibility_is_symmetric_and_bounded(seed):
     y = taste_match(prof("B", b, rb), prof("A", a, ra))
     assert x["compatibility"] == y["compatibility"]
     assert x["compatibility"] is None or 0 <= x["compatibility"] <= 100
+
+
+def test_titles_match_when_only_one_side_has_the_tmdb_id():
+    a = ProfileData.from_json(
+        {
+            "format": "reelrank-profile",
+            "titles": [{"id": "heat-1995", "tm": 949}, {"id": "up-2009", "tm": 14160}],
+            "ratings": {"heat-1995": 5, "up-2009": 2, "x": 3},
+        }
+    )
+    b = ProfileData.from_json(
+        {
+            "format": "reelrank-profile",
+            "titles": [{"id": "heat-1995"}, {"id": "up-2009"}],
+            "ratings": {"heat-1995": 4, "up-2009": 1, "x": 3},
+        }
+    )
+    r = taste_match(a, b)
+    assert r["shared_titles"] == 3 and r["components"]["ratings"]["co_rated"] == 3

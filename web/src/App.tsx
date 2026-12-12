@@ -3,6 +3,8 @@ import { AddDialog } from './components/AddDialog';
 import { DetailSheet } from './components/DetailSheet';
 import { DiscoverView } from './components/DiscoverView';
 import { FilmsView } from './components/FilmsView';
+import { LetterboxdDialog } from './components/LetterboxdDialog';
+import { TasteView } from './components/TasteView';
 import { LeaderboardView } from './components/LeaderboardView';
 import { RankingView } from './components/RankingView';
 import { StatsView } from './components/StatsView';
@@ -50,6 +52,7 @@ export default function App() {
   const [copyText, setCopyText] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [lbOpen, setLbOpen] = useState(false);
 
   const closeAll = () => {
     setOpenId(null);
@@ -119,7 +122,7 @@ export default function App() {
           <div className="bar">
             <nav className="tabs" aria-label="Views">
               {(['ranking', 'films', 'stats', 'discover'] as const).map((v) => (
-                <a key={v} href={'#' + v} id={'t-' + v} aria-current={view === v || (v === 'stats' && view === 'leaderboard') ? 'page' : undefined}>{v[0].toUpperCase() + v.slice(1)}</a>
+                <a key={v} href={'#' + v} id={'t-' + v} aria-current={view === v || (v === 'stats' && (view === 'leaderboard' || view === 'taste')) ? 'page' : undefined}>{v[0].toUpperCase() + v.slice(1)}</a>
               ))}
             </nav>
             <div className="acts">
@@ -130,6 +133,7 @@ export default function App() {
               <button className="btn" id="copy" onClick={doCopy}>Copy my ranking</button>
               <button className="btn" id="exportBtn" onClick={doExport}>Export JSON</button>
               <button className="btn" id="importBtn" onClick={() => fileRef.current?.click()}>Import from v1</button>
+              <button className="btn" id="lbBtn" onClick={() => setLbOpen(true)}>Import from Letterboxd</button>
               <input ref={fileRef} type="file" accept=".json,application/json" hidden data-testid="import-file" onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void onImportFile(f);
@@ -154,6 +158,7 @@ export default function App() {
               {view === 'films' && <FilmsView open={setOpenId} add={() => setAdding(true)} />}
               {view === 'stats' && <StatsView />}
               {view === 'leaderboard' && <LeaderboardView />}
+              {view === 'taste' && <TasteView />}
               {view === 'discover' && <DiscoverView open={setOpenId} confirm={(title, text, yes) => setConfirm({ title, text, yes, yesLabel: 'Add them' })} />}
             </>
           )}
@@ -179,6 +184,7 @@ export default function App() {
           </div>
         </div>
       )}
+      {lbOpen && <LetterboxdDialog close={() => setLbOpen(false)} />}
       {confirm && (
         <div className="modal" id="confirmer" onClick={(e) => e.target === e.currentTarget && setConfirm(null)}>
           <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="cfTitle" style={{ width: 'min(460px,100%)' }}>

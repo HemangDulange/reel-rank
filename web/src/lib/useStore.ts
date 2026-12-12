@@ -8,7 +8,7 @@ export function useStore(): typeof store {
 }
 
 /** The current hash route (#ranking, #films, #discover, #stats). */
-export const VIEWS = ['ranking', 'films', 'stats', 'discover', 'leaderboard'] as const;
+export const VIEWS = ['ranking', 'films', 'stats', 'discover', 'leaderboard', 'taste'] as const;
 export type View = (typeof VIEWS)[number];
 const subscribeHash = (fn: () => void) => {
   window.addEventListener('hashchange', fn);

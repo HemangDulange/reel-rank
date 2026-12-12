@@ -65,3 +65,20 @@ One line each: what was decided and why.
 - **Deep dive charts are hand-written SVG, no chart library**: tiny bundle, v1's look, and the heatmap/line are simple.
 - **Leaderboard lives on its own route linked from Stats, not a fifth tab**: five tabs don't fit a 375 px phone header.
 - **Tests and e2e use generated IMDb-shaped data only**: IMDb files are never committed.
+
+## Phase 5
+- **Parsing and matching run on the backend**: TMDB may only be called from the server, and Python's csv/zipfile handle the export directly; the browser sends the files base64-encoded (no multipart dependency).
+- **Films are merged by normalised name + year, not by Letterboxd URI**: diary.csv links to diary entries, the other files to the film, so URIs don't line up.
+- **Rating precedence: ratings.csv over the newest diary entry**: ratings.csv holds the current rating; old diary entries can be stale.
+- **A lone `films.csv` is treated as likes**: uploading CSVs individually drops the `likes/` folder, and no other export file has that name.
+- **Benchmark against an offline TMDB-search stand-in built from the model catalogue + hand-added remakes/foreign films**: the overnight sessions have no key; the stand-in reproduces TMDB's token matching, exact year filter and popularity order. Real precision may be lower; to re-check with a key.
+- **Confidence = 65% best score + 35% margin over the runner-up**: two near-equal candidates (a remake with no year) must go to review rather than be guessed; precision matters more than saving a click.
+- **A large vote-count gap widens the margin**: TMDB has obscure same-title, same-year entries (a 3-vote "Crash", 2004) that would otherwise block obvious matches.
+- **A sequel number on one side counts as a different title**: "Toy Story" vs "Toy Story 3" must not look like a subtitle variant.
+- **Unmatched rows default to "add as typed", not skip**: the user's stars are kept even without TMDB data; posters can be fixed later with the poster picker.
+- **Implied comparisons: each title beats two titles from each of the next two lower star levels**: linear in the history size (a full O(n²) set for 2,000 films would swamp real duels); same rule in Python and TS, checked by a parity test.
+- **Taste match runs on profile files, not server profiles**: friends don't need accounts on the same server; the file has no notes or poster data.
+- **Titles are linked across profiles by slug id or TMDB id (union-find)**: one person's copy may have a TMDB id and the other's not.
+- **Each component is shrunk toward 0.5 with 5 pseudo-observations**: two co-rated films shouldn't produce a 100% match.
+- **Weights 0.4 ranking / 0.3 stars / 0.3 genres**: rankings are the richest signal; renormalised when a component is missing.
+- **"Watch together" = catalogue titles with ≥ 500 votes where both people's predicted z-scores exceed 0.5**: both must be predicted to like it, not just the average.

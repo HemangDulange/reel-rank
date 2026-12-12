@@ -29,6 +29,7 @@ class ProfileData:
     ratings: dict[str, float] = field(default_factory=dict)
     likes: set[str] = field(default_factory=set)
     watched: set[str] = field(default_factory=set)
+    alias: dict[str, str] = field(default_factory=dict)  # set by link(): id → key shared with the other profile
 
     @classmethod
     def from_json(cls, d: dict) -> ProfileData:
@@ -52,11 +53,16 @@ class ProfileData:
         )
 
     def key(self, tid: str) -> str:
-        """Same film across two profiles: by TMDB id when known, else by the slug id."""
+        """Same film across two profiles: linked by TMDB id or slug id (see link()), else by TMDB id, else slug id."""
+        if tid in self.alias:
+            return self.alias[tid]
+        return self.tm_key(tid) or tid
+
+    def tm_key(self, tid: str) -> str | None:
         t = self.titles.get(tid) or {}
         if t.get("tm"):
             return f"{'tv' if t.get('k') == 'tv' or tid.endswith('-tv') else 'movie'}:{t['tm']}"
-        return tid
+        return None
 
     def seen(self) -> set[str]:
         out = set(self.ratings) | self.likes | self.watched
@@ -82,6 +88,32 @@ class ProfileData:
                 a += 0.25
             out[self.key(tid)] = max(-1.0, min(1.0, a))
         return out
+
+
+def link(*profiles: ProfileData) -> None:
+    """Give every title one key across all profiles: two entries are the same film when they share the slug id or the
+    TMDB id (one person's copy may have a TMDB id and the other's not). Union-find; the smallest token is the key."""
+    parent: dict[str, str] = {}
+
+    def find(x: str) -> str:
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(x: str, y: str) -> None:
+        rx, ry = find(x), find(y)
+        if rx != ry:
+            parent[max(rx, ry)] = min(rx, ry)
+
+    for p in profiles:
+        for tid in p.seen() | set(p.titles):
+            find(tid)
+            if tm := p.tm_key(tid):
+                union(tid, tm)
+    for p in profiles:
+        p.alias = {tid: find(tid) for tid in p.seen() | set(p.titles)}
 
 
 def kendall_pairs(a: list[str], b: list[str]) -> tuple[int, int]:
@@ -127,6 +159,7 @@ def cosine(u: dict[int, float], v: dict[int, float]) -> float | None:
 
 def taste_match(a: ProfileData, b: ProfileData, genres_of=None, watch_together: list[dict] | None = None) -> dict:
     genres_of = genres_of or (lambda p, tid: (p.titles.get(tid) or {}).get("g") or [])
+    link(a, b)
     aff_a, aff_b = a.affinity(), b.affinity()
     names = {a.key(t): (a.titles.get(t) or {}) for t in a.seen()} | {
         b.key(t): (b.titles.get(t) or {}) for t in b.seen()

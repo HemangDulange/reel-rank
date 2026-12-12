@@ -44,6 +44,11 @@ export function StatsView() {
           <p className="dim" style={{ marginTop: 8 }}>Every TV show's detail sheet has a Deep dive tab too.</p>
         </div>
         <div className="sbox">
+          <h3>Taste match</h3>
+          <p className="dim" style={{ marginTop: 8 }}>Swap profile files with a friend: a compatibility score, what you both love, what you'll argue about and what to watch together.</p>
+          <p className="ttlink"><a className="btn" href="#taste" id="tasteLink">Open taste match</a></p>
+        </div>
+        <div className="sbox">
           <h3>Your top five</h3>
           <ol className="top5" id="top5">
             {tf.length || tt.length ? (

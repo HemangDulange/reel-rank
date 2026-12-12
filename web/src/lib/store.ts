@@ -8,6 +8,7 @@ import {
   answerDuel, buildIndex, deriveDuels, duelDone, duelMid, filmId, guideDuel, insertCandidate, isSeen, kindIds, kindOf, kindWord, meta, moveInKind,
   nextCandidate, poolFor, rankNo, reorderKind, setMeta, startDuel, stars, type Duel, type Index,
 } from './ranking';
+import { impliedComparisons, type LbApply, type ProfileFile } from './letterboxd';
 import { recKey, scoreRecs, seeds, type Rec } from './recs';
 import type { Snapshot } from './storage/repository';
 import { DB_NAME, Repository } from './storage/repository';
@@ -773,6 +774,74 @@ export class AppStore {
     this.emit();
     this.queueAllPosters();
   }
+  /**
+   * Import Letterboxd rows in ONE change (one Undo): add missing films, set stars / likes / watched, then log the
+   * comparisons the stars imply as duels so the taste model learns from the history straight away.
+   */
+  applyLetterboxd(items: LbApply[]): { added: number; updated: number; comparisons: number } {
+    const have = new Set(this.idx.list.map((f) => f.id));
+    const plan: { id: string; item: LbApply; fresh: boolean }[] = [];
+    const seenIds = new Set<string>();
+    for (const it of items) {
+      const on = this.listMatch({ t: it.t, y: it.y, tm: it.tm });
+      const id = on ? on.id : filmId(it.t, it.y);
+      if (seenIds.has(id)) continue;
+      seenIds.add(id);
+      plan.push({ id, item: it, fresh: !on && !have.has(id) });
+    }
+    if (!plan.length) return { added: 0, updated: 0, comparisons: 0 };
+    const seeded: Record<string, PosterEntry> = {};
+    for (const p of plan) {
+      if (p.item.tm && !this.posters[p.id]) seeded[p.id] = this.posters[p.id] = { tm: p.item.tm, k: 'movie', pp: p.item.pp || null, g: [], va: 0 };
+    }
+    if (Object.keys(seeded).length) void this.repo?.putPosters(seeded);
+    const added = plan.filter((p) => p.fresh).length;
+    this.change((s) => {
+      for (const { id, item, fresh } of plan) {
+        if (fresh) {
+          if (s.removed.includes(id)) s.removed = s.removed.filter((r) => r !== id);
+          else s.custom.push(item.tm ? { id, t: item.t, y: item.y, d: '', tm: item.tm } : { id, t: item.t, y: item.y, d: '' });
+        }
+        const patch: Meta = { w: true };
+        if (item.r) patch.r = item.r;
+        if (item.l) patch.l = true;
+        setMeta(s, id, patch);
+      }
+    }, `Imported ${plan.length} films from Letterboxd`);
+    const rated = plan.filter((p) => p.item.r).map((p) => [p.id, p.item.r!] as [string, number]);
+    const at = Date.now();
+    const comps = impliedComparisons(rated).map(([w, l]): DuelRecord => ({ id: `letterboxd:${w}>${l}`, w, l, at, source: 'letterboxd' }));
+    if (comps.length) this.logDuels(comps);
+    return { added, updated: plan.length - added, comparisons: comps.length };
+  }
+
+  /** This profile as a shareable file for taste match (no notes, no posters). */
+  profileFile(name: string): ProfileFile {
+    const ranking = { movie: this.kindIds('movie'), tv: this.kindIds('tv') };
+    const ratings: Record<string, number> = {};
+    const likes: string[] = [];
+    const watched: string[] = [];
+    const used = new Set<string>([...ranking.movie, ...ranking.tv]);
+    for (const [id, m] of Object.entries(this.state.m)) {
+      if (!this.idx.map.has(id)) continue;
+      if (m.r) ratings[id] = m.r / 2;
+      if (m.l) likes.push(id);
+      if (m.w || m.r) watched.push(id);
+      if (m.r || m.l || m.w) used.add(id);
+    }
+    const titles = [...used].map((id) => {
+      const f = this.idx.map.get(id)!;
+      const e = this.posters[id];
+      const t: ProfileFile['titles'][number] = { id, t: f.t, y: f.y };
+      if (f.k === 'tv') t.k = 'tv';
+      const tm = f.tm ?? e?.tm;
+      if (tm) t.tm = tm;
+      if (e?.g?.length) t.g = e.g;
+      return t;
+    });
+    return { format: 'reelrank-profile', version: 1, name: name.trim() || 'Me', exportedAt: new Date().toISOString(), titles, ranking, ratings, likes, watched };
+  }
+
   async exportData(): Promise<unknown> {
     return {
       format: 'reelrank-export', version: 1, app: 'reel-rank-v2', exportedAt: new Date().toISOString(),

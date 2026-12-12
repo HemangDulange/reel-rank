@@ -305,3 +305,8 @@ def test_parse_files_accepts_bytes_named_without_zip_extension():
     films = parse_files({"upload": zipped({"watched.csv": csv("2024-01-01,Heat,1995,u")})})
     assert [f.name for f in films] == ["Heat"]
     assert json.dumps([f.key for f in films])
+
+
+def test_likes_csv_uploaded_without_its_folder():
+    (f,) = parse_files({"films.csv": csv("2024-01-01,Heat,1995,u")})
+    assert f.liked and not f.watched

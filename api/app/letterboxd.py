@@ -92,7 +92,8 @@ def parse_files(files: dict[str, bytes]) -> list[LbFilm]:
 
     def kind(path: str) -> str:
         base = path.rsplit("/", 1)[-1]
-        if "likes" in path and base == "films.csv":
+        # likes/films.csv; uploaded on its own the folder is lost, but no other export file is called films.csv
+        if base == "films.csv" and ("likes" in path or "/" not in path):
             return "likes"
         return base.removesuffix(".csv")
 

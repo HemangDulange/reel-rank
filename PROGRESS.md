@@ -36,10 +36,11 @@
 - [x] Tests on synthetic episodes only: changepoint maths (+ Hypothesis invariants, false-alarm rate), DuckDB build on fake TSVs, downloader cache, every TV endpoint; e2e for leaderboard + deep dive
 
 ## Phase 5: Letterboxd import + taste match
-- [ ] ZIP/CSV import, fuzzy matcher, review screen, implied comparisons
-- [ ] 300-film benchmark, precision ≥ 97% (bench/LETTERBOXD.md)
-- [ ] Taste match page + profile JSON export/import
-- [ ] Tests (CSV edge cases, matcher, maths)
+- [x] `POST /api/import/letterboxd`: export ZIP or its CSVs (ratings, watched, likes/films, diary) merged per film; fuzzy TMDB matcher (normalised titles, original-title fallback, year ±1, margin-aware confidence); works without a TMDB key (rows come back unmatched and import "as typed")
+- [x] Web: "Import from Letterboxd" dialog with a review screen for uncertain matches (pick a candidate, add as typed, or skip); stars/likes/watched imported in one Undo-able change; stars become implied comparisons in the duel log (O(n), same rule in Python and TS)
+- [x] Benchmark: 300 rows with known TMDB ids (97 hand-written hard cases) → 100% precision on automatic matches, 99.0% recall, right film offered for every reviewed row (bench/LETTERBOXD.md)
+- [x] Taste match page (`#taste`, linked from Stats): profile file export/import, compatibility score from Kendall τ / star correlation / genre overlap, "you both love", "you'll fight about", "watch together" from both fitted models (`POST /api/taste`)
+- [x] Tests: CSV edge cases (BOM, half stars, comma decimals, missing years, unicode NFC/NFD, bad values, Hypothesis round trip), matcher cases + fixture precision, comparisons parity, taste maths (Kendall vs brute force, symmetry, bounds), endpoints with and without a key, e2e for both flows
 
 ## Phase 6: Deploy + polish
 - [ ] GitHub Pages demo mode
@@ -49,6 +50,7 @@
 - [ ] CI green, final PROGRESS
 
 ## Notes for next session
+- Phase 5: rebuild the matcher fixture with `python -m bench.build_letterboxd_fixture` and the report with `python -m bench.eval_letterboxd`. The fixture's search index is an offline stand-in for TMDB search (api/tests/lb_index.py), so real-world precision should be re-checked once with a key and a real export at data/me/.
 - Phase 4: `make imdb` needs ~300 MB of downloads into data/cache/imdb (gitignored). The API reads `IMDB_DIR` (default data/cache/imdb). The Pages demo must NOT include any of it (Phase 6).
 - Phase 3: re-run `make bench` after model changes (≈1 min). Hemang's own numbers appear in bench/MODEL.md once `data/me/reelrank-export.json` exists (export from the app).
 - The catalogue fixture is rebuilt with `TMDB_API_KEY=… python -m model.scripts.build_catalog` (overviews go to data/cache only).
