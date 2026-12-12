@@ -1,3 +1,4 @@
+import { DEMO, SCREENSHOTS_URL } from '../lib/demo';
 import { useEffect, useRef, useState } from 'react';
 import { epLabel, flatten, ratingColor, tvApi, TvError, type ChangepointsResponse, type EpisodesResponse } from '../lib/tv';
 
@@ -5,7 +6,21 @@ type Data = { ep: EpisodesResponse; cp: ChangepointsResponse };
 const cache = new Map<string, Data>();
 
 /** The IMDb deep dive for one show: summary sentence, season × episode heatmap, ratings line with changepoints. */
-export function DeepDive({ imdbId, tmdbId }: { imdbId?: string; tmdbId?: number }) {
+/** In the Pages demo there is no IMDb data (it can't be redistributed), so point to the screenshots instead. */
+export function DemoTvNote({ id }: { id?: string }) {
+  return (
+    <div className="ddnote" id={id || 'ddDemo'}>
+      <p><b>The TV deep dive runs on IMDb's episode ratings, which can't be shipped in this public demo.</b></p>
+      <p className="dim">Run the full app locally to get episode heatmaps, rating lines with the detected quality shifts and the TV leaderboards, or <a href={SCREENSHOTS_URL} target="_blank" rel="noreferrer">see the screenshots</a>.</p>
+    </div>
+  );
+}
+
+export function DeepDive(props: { imdbId?: string; tmdbId?: number }) {
+  return DEMO ? <DemoTvNote /> : <DeepDiveLive {...props} />;
+}
+
+function DeepDiveLive({ imdbId, tmdbId }: { imdbId?: string; tmdbId?: number }) {
   const [data, setData] = useState<Data | null>(imdbId ? cache.get(imdbId) || null : null);
   const [err, setErr] = useState('');
   useEffect(() => {

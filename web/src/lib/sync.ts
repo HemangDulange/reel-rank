@@ -6,6 +6,7 @@
  * backend is reachable (on change, every 30 s, and when the browser comes back online). Conflicts resolve per record:
  * the newest write wins, ties go to the higher client id (the server applies the same rule, so all replicas converge).
  */
+import { DEMO, demoPredict, demoRecs } from './demo';
 import type { Repository } from './storage/repository';
 import type { Change } from './types';
 
@@ -50,6 +51,7 @@ export interface ModelRec {
 
 export const api = {
   async predict(profileId: string, titleIds: string[], pool?: string[], f: Fetch = fetch): Promise<{ ready: boolean; predictions: { id: string; score: number | null; pool_position?: number }[] } | null> {
+    if (DEMO) return demoPredict(titleIds, pool);
     try {
       const r = await f(`${API_BASE}/api/predict`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profile_id: profileId, title_ids: titleIds, pool }), signal: AbortSignal.timeout(8000) });
       return r.ok ? await r.json() : null;
@@ -58,6 +60,7 @@ export const api = {
     }
   },
   async recommendations(profileId: string, kind: string, fromYear: number, f: Fetch = fetch): Promise<{ ready: boolean; items: ModelRec[] } | null> {
+    if (DEMO) return demoRecs(kind, fromYear);
     try {
       const qs = new URLSearchParams({ profile_id: profileId, kind, from_year: String(fromYear), limit: '48' });
       const r = await f(`${API_BASE}/api/recommendations?${qs}`, { signal: AbortSignal.timeout(15000) });
@@ -67,6 +70,7 @@ export const api = {
     }
   },
   async health(f: Fetch = fetch): Promise<{ ok: boolean; tmdb: boolean } | null> {
+    if (DEMO) return null;
     try {
       const r = await f(`${API_BASE}/api/health`, { signal: AbortSignal.timeout(4000) });
       return r.ok ? await r.json() : null;

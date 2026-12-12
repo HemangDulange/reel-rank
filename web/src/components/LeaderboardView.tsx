@@ -1,3 +1,5 @@
+import { DEMO } from '../lib/demo';
+import { DemoTvNote } from './DeepDive';
 import { useEffect, useState } from 'react';
 import { tvApi, TvError, type LeaderRow } from '../lib/tv';
 import { DeepDive } from './DeepDive';
@@ -9,6 +11,10 @@ const METRICS = [
 ] as const;
 
 export function LeaderboardView() {
+  return DEMO ? <section className="view" id="v-leaderboard"><h2>TV leaderboard</h2><DemoTvNote id="lbDemo" /></section> : <LeaderboardLive />;
+}
+
+function LeaderboardLive() {
   const [metric, setMetric] = useState<(typeof METRICS)[number]['key']>('consistency');
   const [rows, setRows] = useState<LeaderRow[] | null>(null);
   const [err, setErr] = useState('');

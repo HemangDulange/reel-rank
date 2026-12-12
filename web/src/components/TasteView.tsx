@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { DEMO, demoData } from '../lib/demo';
 import { LbError, parseProfile, tasteMatch, verdict, type ProfileFile, type TasteItem, type TasteResult } from '../lib/letterboxd';
 import { useStore } from '../lib/useStore';
 
@@ -19,7 +20,16 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 const fileName = (n: string) => `reelrank-profile-${n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'me'}.json`;
 
 /** Taste match: export your profile, load a friend's, see how your tastes line up. */
-export function TasteView({ preset }: { preset?: { friend: ProfileFile; result: TasteResult } }) {
+export function TasteView() {
+  const [preset, setPreset] = useState<{ friend: ProfileFile; result: TasteResult } | null | undefined>(DEMO ? undefined : null);
+  useEffect(() => {
+    if (DEMO) void demoData().then((d) => setPreset({ friend: d.friend, result: d.taste }));
+  }, []);
+  if (preset === undefined) return <section className="view" id="v-taste"><p className="dim">Loading…</p></section>;
+  return <TasteLive preset={preset ?? undefined} />;
+}
+
+function TasteLive({ preset }: { preset?: { friend: ProfileFile; result: TasteResult } }) {
   const s = useStore();
   const [name, setName] = useState(() => {
     try {
@@ -77,9 +87,10 @@ export function TasteView({ preset }: { preset?: { friend: ProfileFile; result: 
         <div className="sbox">
           <h3>Compare with a friend</h3>
           <p className="dim" style={{ margin: '8px 0' }}>Load the profile file they exported from their Reel Rank.</p>
+          {DEMO && <p className="dim" id="tasteDemo" style={{ margin: '8px 0' }}>Demo: showing a match with a sample friend, Asha, computed by the real model when this page was built. Comparing new files needs the full app.</p>}
           <input ref={fileRef} type="file" accept=".json,application/json" hidden data-testid="taste-file"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} />
-          <p className="ttlink"><button className="btn pri" id="tasteLoad" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'Comparing…' : "Load a friend's profile"}</button></p>
+          <p className="ttlink"><button className="btn pri" id="tasteLoad" disabled={busy || DEMO} onClick={() => fileRef.current?.click()}>{busy ? 'Comparing…' : "Load a friend's profile"}</button></p>
           {err && <p className="err" id="tasteErr" role="alert">{err}</p>}
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { defaultChoice, importLetterboxd, LbError, toApply, type LbChoice, type LbImport, type LbMatch } from '../lib/letterboxd';
+import { DEMO, REPO_URL } from '../lib/demo';
 import { IMG } from '../lib/tmdb';
 import { useStore } from '../lib/useStore';
 
@@ -58,7 +59,8 @@ export function LetterboxdDialog({ close }: { close: () => void }) {
             </p>
             <input ref={fileRef} type="file" accept=".zip,.csv,application/zip,text/csv" multiple hidden data-testid="lb-file"
               onChange={(e) => { void upload([...(e.target.files || [])]); e.target.value = ''; }} />
-            <button className="btn pri" id="lbPick" disabled={busy} onClick={() => fileRef.current?.click()}>
+            {DEMO && <p className="dim" id="lbDemo" style={{ marginBottom: 12 }}>Matching films with TMDB needs the Reel Rank server, so import is off in this demo. <a href={REPO_URL} target="_blank" rel="noreferrer">Run the full app</a> to try it.</p>}
+            <button className="btn pri" id="lbPick" disabled={busy || DEMO} onClick={() => fileRef.current?.click()}>
               {busy ? 'Matching films with TMDB…' : 'Choose export ZIP or CSVs'}
             </button>
             {err && <p className="err" id="lbErr" role="alert">{err}</p>}

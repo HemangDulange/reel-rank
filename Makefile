@@ -5,7 +5,7 @@ VENV := .venv
 VPY := $(VENV)/bin/python
 WEB := web
 
-.PHONY: install install-web install-py test test-web test-py e2e lint dev dev-web dev-api bench imdb clean
+.PHONY: demo demo-data install install-web install-py test test-web test-py e2e lint dev dev-web dev-api bench imdb clean
 
 install: install-web install-py
 
@@ -28,6 +28,13 @@ test-py:
 
 e2e:
 	cd $(WEB) && npx playwright test
+	cd $(WEB) && npx playwright test -c playwright.demo.config.ts
+
+demo:
+	cd $(WEB) && npm run build:demo
+
+demo-data:
+	$(VPY) -m bench.build_demo
 
 lint:
 	cd $(WEB) && npx tsc --noEmit

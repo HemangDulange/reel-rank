@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:demo": "VITE_DEMO=1 VITE_TMDB_MOCK=1 VITE_BASE=/reel-rank/ vite build",
+    "e2e:demo": "playwright test -c playwright.demo.config.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

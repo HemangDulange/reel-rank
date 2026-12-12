@@ -3,6 +3,7 @@ import { AddDialog } from './components/AddDialog';
 import { DetailSheet } from './components/DetailSheet';
 import { DiscoverView } from './components/DiscoverView';
 import { FilmsView } from './components/FilmsView';
+import { DEMO, REPO_URL } from './lib/demo';
 import { LetterboxdDialog } from './components/LetterboxdDialog';
 import { TasteView } from './components/TasteView';
 import { LeaderboardView } from './components/LeaderboardView';
@@ -150,6 +151,11 @@ export default function App() {
         </div>
       </header>
 
+      {DEMO && (
+        <div className="band demobar" id="demoBar">
+          <div className="wrap">Demo with a sample profile: everything runs in your browser and your changes stay in it. Posters are drawn; TV deep dives and Letterboxd import need the <a href={REPO_URL} target="_blank" rel="noreferrer">full app</a>.</div>
+        </div>
+      )}
       <main className="band">
         <div className="wrap">
           {!s.ready ? <p className="dim">Loading your list…</p> : (

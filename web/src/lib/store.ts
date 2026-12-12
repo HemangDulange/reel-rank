@@ -8,6 +8,7 @@ import {
   answerDuel, buildIndex, deriveDuels, duelDone, duelMid, filmId, guideDuel, insertCandidate, isSeen, kindIds, kindOf, kindWord, meta, moveInKind,
   nextCandidate, poolFor, rankNo, reorderKind, setMeta, startDuel, stars, type Duel, type Index,
 } from './ranking';
+import { DEMO, demoData } from './demo';
 import { impliedComparisons, type LbApply, type ProfileFile } from './letterboxd';
 import { recKey, scoreRecs, seeds, type Rec } from './recs';
 import type { Snapshot } from './storage/repository';
@@ -125,6 +126,7 @@ export class AppStore {
         this.repo = await Repository.open(this.dbName);
       } else this.repo = repo;
       if (this.repo) this.applySnapshot(await this.repo.load());
+      if (DEMO && !this.state.order.length && !Object.keys(this.state.m).length) await this.seedDemo();
       this.saveStatus = Object.keys(this.state.m).length || this.state.order.length ? 'Saved in this browser' : 'Nothing rated yet';
       if (this.repo) {
         this.syncer = new Syncer(this.repo, { onRemote: () => this.reloadFromRepo(), onStatus: () => this.onSyncStatus(), titles: () => this.titleUploads() });
@@ -139,10 +141,22 @@ export class AppStore {
     this.ready = true;
     this.emit();
     this.queueAllPosters();
-    if (opts.sync !== false && this.syncer) {
+    if (opts.sync !== false && this.syncer && !DEMO) {
       this.syncer.start();
       void this.loadProfiles();
     }
+  }
+
+  /** Demo build: start from the bundled sample profile with drawn posters (the user can change anything). */
+  private async seedDemo(): Promise<void> {
+    const d = await demoData();
+    const snap: Snapshot = { state: structuredClone(d.state), posters: {}, recs: {}, hidden: [], posterMode: 'drawn' };
+    if (this.repo) {
+      await this.repo.replaceAll(snap);
+      await this.repo.addDuels(deriveDuels(snap.state, buildIndex(snap.state), Date.now()));
+      await this.repo.setKv('derivedDone', true);
+    }
+    this.applySnapshot(snap);
   }
 
   /* ---------------- backend profiles and sync ---------------- */
@@ -332,7 +346,7 @@ export class AppStore {
   /** Ask the model where the candidate probably goes; a fresh duel then gallops from there (fewer picks). */
   guidedDuels = 0;
   private requestGuide(d: Duel): void {
-    const pid = this.syncer?.profileId;
+    const pid = DEMO ? 'demo' : this.syncer?.profileId;
     if (!pid || d.pool.length < 6 || d.g || d.steps) return;
     void api.predict(pid, [d.cand], d.pool).then((r) => {
       const p = r?.ready ? r.predictions[0] : undefined;
@@ -672,8 +686,8 @@ export class AppStore {
   /** Recommendations from the backend's own preference model (null = not available: use TMDB's instead). */
   private modelRecs = new Map<string, { at: number; items: ModelRec[] | null; busy: boolean }>();
   modelRecState(kind: 'all' | Kind, from: number): { items: (Candidate & { id: string; why: string })[]; source: 'model' } | null {
-    const pid = this.syncer?.profileId;
-    if (!pid || this.profiles === null) return null;
+    const pid = DEMO ? 'demo' : this.syncer?.profileId;
+    if (!pid || (this.profiles === null && !DEMO)) return null;
     const key = `${pid}|${kind}|${from}|${this.duelCount}|${Object.keys(this.state.m).length}`;
     let e = this.modelRecs.get(key);
     if (!e) {

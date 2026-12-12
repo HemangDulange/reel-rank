@@ -309,18 +309,30 @@ class ModelService:
         if ma is None or mb is None:
             return []
         seen = {a.key(t) for t in a.seen()} | {b.key(t) for t in b.seen()} | a.seen() | b.seen()
+
+        def kinds(p) -> set[str]:
+            out = set()
+            for t in p.seen():
+                i = self._cat_index(p, t)
+                out.add(self.cat_titles[i].kind if i is not None else ("tv" if t.endswith("-tv") else "movie"))
+            return out
+
+        both = kinds(a) & kinds(b)  # two film people get films, not TV neither has rated
         cand = [
             i
             for i, t in enumerate(self.cat_titles)
-            if t.id not in seen and f"{t.kind}:{t.tmdb_id}" not in seen and (t.vote_count or 0) >= 500
+            if t.kind in both
+            and t.id not in seen
+            and f"{t.kind}:{t.tmdb_id}" not in seen
+            and (t.vote_count or 0) >= 500
         ]
         if not cand:
             return []
         za, zb = zscores(self.cat_X[cand] @ ma.w), zscores(self.cat_X[cand] @ mb.w)
-        both = np.minimum(za, zb)
+        low = np.minimum(za, zb)
         out = []
-        for k in np.argsort(-both):
-            if both[k] <= 0.5 or len(out) >= limit:
+        for k in np.argsort(-low):
+            if low[k] <= 0.5 or len(out) >= limit:
                 break
             t = self.cat_titles[cand[k]]
             out.append(
