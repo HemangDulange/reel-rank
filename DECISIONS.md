@@ -35,3 +35,18 @@ One line each: what was decided and why.
 - **nginx serves the web build and proxies `/api` in compose**: one origin, no CORS needed in the container setup.
 - **Optional BuildKit secret `extra_ca` in both Dockerfiles**: lets images build behind TLS-intercepting proxies without baking a CA into the image.
 - **CI runs one job with Node + Python**: the e2e suite starts the real API, so both toolchains are needed together.
+
+## Phase 3
+- **Catalogue fixture = real TMDB facts (ids, year, genres, runtime, popularity, votes, cast/crew/keyword ids) + int8 MiniLM embeddings, recorded once**: realistic features for synthetic users and recommendations; overview text is not redistributed (only its embedding).
+- **All 415 v1 titles are in the catalogue under the app's ids**: real exports and the web app's titles get features without any lookup.
+- **Feature hashing (64 signed buckets) for people and keywords**: fixed-size vectors whatever ids appear; signed hashing keeps collisions unbiased.
+- **Numeric features squashed with 2·tanh(z/2)**: with little data the linear model extrapolated on outliers (obscure films with very few votes scored highest); bounding them fixed recommendations and slightly improved hold-out accuracy.
+- **Stars become soft comparisons (pairs ≥ 1 star apart, weight grows with the gap, ≤ 4,000 sampled); likes are a learned scalar bonus**: uses all the signal the app collects without letting stars overwhelm duels.
+- **Hyperparameters tuned on 24 separate synthetic users** (λ_b = 1.0, λ_w = 3.0, star weight = 0.1); the API uses the same values.
+- **Synthetic users answer duels with a fixed-per-pair noisy oracle**: repeatable, so binary and guided insertion are compared on identical preferences.
+- **A "ceiling" row (true content taste) in MODEL.md**: makes τ interpretable; the full model gets ~80% of the way from popularity to the ceiling.
+- **Galloping starts with step 1 and is used only for pools ≥ 6**: larger first steps and smaller pools saved fewer duels in simulation. It costs a measurable but tiny amount of final accuracy (τ −0.005 ± 0.002), reported honestly rather than claimed as zero: early questions against close neighbours are the noisiest.
+- **Explanations: top positive feature groups (direction-aware labels like "a hidden gem" vs "widely seen") + the user's top-ranked titles whose positive contributions overlap most**: readable and faithful to the linear model.
+- **Model fits are cached per profile, keyed on duel/rating/like/ranking counts and timestamps**: predictions are instant until the data changes.
+- **Recommendation candidates come from the catalogue**: they have full features without TMDB; the web filters out titles already on the list and falls back to TMDB recommendations when the model isn't available.
+- **torch from PyTorch's CPU wheel index**: PyPI's default Linux torch pulls GBs of CUDA packages; there is no GPU.

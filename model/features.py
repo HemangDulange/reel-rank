@@ -211,7 +211,9 @@ class FeatureBuilder:
         s = self.stats
 
         def z(x: float | None, mv: tuple[float, float]) -> float:
-            return 0.0 if x is None else float(np.clip((x - mv[0]) / mv[1], -4, 4))
+            # standardise, then squash smoothly into (-2, 2): unchanged near average, but an outlier (a film with
+            # very few votes, say) can't swamp the genre signal when the model extrapolates
+            return 0.0 if x is None else float(2.0 * np.tanh((x - mv[0]) / mv[1] / 2.0))
 
         rt = np.log1p(t.runtime) if t.runtime else None
         pop = np.log1p(t.popularity) if t.popularity else None

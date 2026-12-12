@@ -18,13 +18,14 @@
 - [x] Tests: 32 pytest (every endpoint, token bucket incl. property test, cache TTL/stale, retries, sync conflicts incl. convergence property test); 28 vitest (+ outbox, LWW apply, derived duels, syncer convergence/offline); 5 Playwright incl. two browsers syncing through the real API
 
 ## Phase 3: Preference model
-- [ ] Content features + cached MiniLM embeddings
-- [ ] Bradley–Terry with feature prior (+ stars, likes); predict_score / predict_rank_position
-- [ ] 200 synthetic users via the real insertion process
-- [ ] bench/eval_model.py → bench/MODEL.md (τ, pairwise accuracy, baselines, learning curves)
-- [ ] Model-guided galloping insertion + duel savings report
-- [ ] /api/predict, /api/recommendations wired into web (TMDB fallback)
-- [ ] Model math tests (gradient check, parameter recovery)
+- [x] Content features (`model/features.py`): 27 genres, decade, bounded numeric features, kind, hashed people/keywords, 384-d MiniLM overview embedding (disk-cached; zeros if the model is unavailable)
+- [x] Fixed catalogue fixture: 1,474 real titles incl. all 415 v1 titles (facts + int8 embeddings only; no overviews committed)
+- [x] Bradley–Terry with feature prior (`model/bt.py`): offsets + w·x + like bonus, L2, L-BFGS with analytic gradient; stars as soft comparisons; `predict_score`, `predict_rank_position`
+- [x] 200 synthetic users ranking through the app's real insertion process (`model/synthetic.py`)
+- [x] `bench/eval_model.py → bench/MODEL.md`: full model τ 0.444 / 72.2% pairwise vs popularity 0.054 (ceiling 0.552); learning curves; guided insertion −10.2% duels (−13.9% without stars)
+- [x] Model-guided galloping insertion in Python and in the web duel (`guideDuel`, used when the pool has ≥ 6 titles)
+- [x] `/api/predict`, `/api/recommendations` (explanations from feature contributions) wired into the web app: duels gallop from the predicted spot, For you shows the model's picks with TMDB as the fallback
+- [x] Tests: gradient check, parameter recovery, insertion properties (Hypothesis), features, synthetic users, model API; TS galloping property test; e2e shows model picks via the real API
 
 ## Phase 4: IMDb TV deep-dive
 - [ ] Download + DuckDB → Parquet pipeline; bench/IMDB.md
@@ -48,6 +49,8 @@
 - [ ] CI green, final PROGRESS
 
 ## Notes for next session
+- Phase 3: re-run `make bench` after model changes (≈1 min). Hemang's own numbers appear in bench/MODEL.md once `data/me/reelrank-export.json` exists (export from the app).
+- The catalogue fixture is rebuilt with `TMDB_API_KEY=… python -m model.scripts.build_catalog` (overviews go to data/cache only).
 - `make install && make lint && make test && make e2e` runs everything (e2e starts the real API on :8010 and the web build on :4173). In sandboxes without Playwright's browser download set `PW_CHROME=/usr/bin/google-chrome`.
 - `make dev` runs the API (:8000) and Vite (:5173, `/api` proxied). Without a TMDB key the proxy answers 503 and the UI degrades (search/lists show friendly errors). `VITE_TMDB_MOCK=1` forces the mock adapter.
 - Training data for Phase 3: `duel` table (`derived` flag, `source`), `rating`, `like`, `ranking`, and `title.meta` (g, va, ov, pp) uploaded by the web app via `POST /api/titles`. The JSON export now carries duels under `reelrank-duels-v2`.

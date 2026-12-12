@@ -21,6 +21,13 @@ test('links a profile, logs duels and syncs to a second browser through the real
   const duels = await (await a.request.get(api + '/duels')).json();
   expect(duels.filter((d: { derived: boolean }) => !d.derived)).toHaveLength(1);
 
+  // the backend's preference model now powers "For you" (explained), instead of TMDB's lists
+  await a.goto('/#discover');
+  await a.click('[data-dc="foryou"]');
+  await expect(a.locator('#recSource')).toContainText('your own taste model', { timeout: 15000 });
+  await expect(a.locator('#dWall .why').first()).toContainText(/Because you ranked|Matches your taste/);
+  await a.goto('/#ranking');
+
   // device B: pick the same profile and receive everything
   const b = await (await browser.newContext()).newPage();
   await b.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());

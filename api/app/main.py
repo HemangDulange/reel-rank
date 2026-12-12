@@ -16,6 +16,7 @@ from sqlmodel import Session, col, select
 
 from .config import Settings
 from .db import make_engine, session_dep
+from .model_service import ModelService
 from .models import Duel, Like, Profile, Ranking, Rating, Title, Watched, now_ms
 from .sync import SyncIn, SyncOut, apply_sync
 from .tmdb_proxy import TmdbClient, make_router
@@ -51,12 +52,27 @@ def slugify(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40] or "profile"
 
 
+class PredictIn(BaseModel):
+    profile_id: str
+    title_ids: list[str] = Field(min_length=1, max_length=2000)
+    pool: list[str] | None = Field(default=None, max_length=5000)
+
+
 def create_app(
-    settings: Settings | None = None, engine: Engine | None = None, tmdb: TmdbClient | None = None
+    settings: Settings | None = None,
+    engine: Engine | None = None,
+    tmdb: TmdbClient | None = None,
+    model: ModelService | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     engine = engine or make_engine(settings.database_url)
     client = tmdb or TmdbClient(settings, engine)
+    holder: dict[str, ModelService] = {"m": model} if model else {}
+
+    def model_service() -> ModelService:  # built on first use (loads the catalogue features)
+        if "m" not in holder:
+            holder["m"] = ModelService()
+        return holder["m"]
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -194,6 +210,53 @@ def create_app(
             k = kinds.get(r.title_id) or ("tv" if r.title_id.endswith("-tv") else "movie")
             out[k].append(r.title_id)
         return out
+
+    # ---------------- preference model ----------------
+    @app.post("/api/predict")
+    def predict(body: PredictIn, s: SessionDep):
+        profile_or_404(s, body.profile_id)
+        ms = model_service()
+        fit = ms.fit(s, body.profile_id)
+        if fit is None:
+            return {"ready": False, "message": "Rank or rate a few titles first.", "predictions": []}
+        ranking = ms.ranking_by_kind(s, body.profile_id)
+        wanted = list(dict.fromkeys(body.title_ids + (body.pool or []) + ranking["movie"] + ranking["tv"]))
+        sc = ms.score_ids(s, fit, wanted)
+        preds = []
+        for t in body.title_ids:
+            if t not in sc:
+                preds.append({"id": t, "score": None})
+                continue
+            k = ms.kind_of(s, t)
+            ranked = [x for x in ranking[k] if x != t and x in sc]
+            p = {
+                "id": t,
+                "score": sc[t],
+                "kind": k,
+                "rank_position": sum(1 for x in ranked if sc[x] > sc[t]),
+                "of": len(ranked),
+            }
+            if body.pool is not None:
+                p["pool_position"] = sum(1 for x in body.pool if x != t and x in sc and sc[x] > sc[t])
+            preds.append(p)
+        return {
+            "ready": True,
+            "trained_on": {"duels": fit.n_duels, "ratings": fit.n_ratings, "titles": len(fit.ids)},
+            "predictions": preds,
+        }
+
+    @app.get("/api/recommendations")
+    def recommendations(
+        s: SessionDep,
+        profile_id: str,
+        kind: str = Query("all", pattern="^(all|movie|tv)$"),
+        limit: int = Query(24, ge=1, le=100),
+        from_year: int = 0,
+        exclude: str = "",
+    ):
+        profile_or_404(s, profile_id)
+        items = model_service().recommend(s, profile_id, kind, limit, from_year, {x for x in exclude.split(",") if x})
+        return {"ready": bool(items) or model_service().fit(s, profile_id) is not None, "items": items}
 
     # ---------------- sync ----------------
     @app.post("/api/sync")

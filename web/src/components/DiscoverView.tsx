@@ -21,12 +21,19 @@ export function DiscoverView({ open, confirm }: { open: (id: string) => void; co
 
   let fs: Item[] = [];
   let note = '';
+  let modelPicks = false;
   let L = null as ReturnType<typeof s.loadList> | null;
   if (src.col) fs = src.col.films.map(([t, y, d]) => ({ id: filmId(t, y), t, y, d }));
   else if (src.key === 'foryou') {
-    const R = s.recState(rKind, rFrom);
-    fs = R.items;
-    note = R.note;
+    // the backend's own preference model first; TMDB's recommendations when it isn't available
+    const M = s.modelRecState(rKind, rFrom);
+    if (M) fs = M.items;
+    else {
+      const R = s.recState(rKind, rFrom);
+      fs = R.items;
+      note = R.note;
+    }
+    modelPicks = !!M;
   } else {
     L = s.lists.get(src.key) || s.loadList(src);
     fs = L.items.map((c) => ({ ...c, id: filmId(c.t, c.y, c.k) }));
@@ -47,6 +54,9 @@ export function DiscoverView({ open, confirm }: { open: (id: string) => void; co
           </button>
         ))}
       </div>
+      {src.key === 'foryou' && (
+        <p className="dim" id="recSource" style={{ margin: '-4px 0 10px' }}>{modelPicks ? 'Picked by your own taste model, trained on your duels and stars.' : 'Based on TMDB recommendations for your favourites.'}</p>
+      )}
       {src.key === 'foryou' && (
         <div className="tools" id="recTools">
           <label>Show<select id="rKind" value={rKind} onChange={(e) => setRKind(e.target.value as 'all' | Kind)}><option value="all">Films and TV</option><option value="movie">Films</option><option value="tv">TV shows</option></select></label>
@@ -79,7 +89,7 @@ function Card({ f, open }: { f: Item; open: (id: string) => void }) {
   const on = s.listMatch(f);
   const m = on ? s.meta(on.id) : {};
   const seen = on && s.isSeen(on.id);
-  const pic = on ? <Poster f={on} /> : f.tm ? <Poster f={f} own={f.pp ? IMG + 'w342' + f.pp : null} /> : <Poster f={f} />;
+  const pic = on ? <Poster f={on} /> : f.tm && f.pp !== undefined ? <Poster f={f} own={f.pp ? IMG + 'w342' + f.pp : null} /> : <Poster f={f} />;
   return (
     <div className="card">
       {on ? <button data-open={on.id} aria-label={f.t} onClick={() => open(on.id)}>{pic}</button> : pic}

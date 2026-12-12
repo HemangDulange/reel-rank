@@ -5,15 +5,16 @@
  */
 import { COLLECTIONS } from '../data/catalog';
 import {
-  answerDuel, buildIndex, deriveDuels, duelDone, duelMid, filmId, insertCandidate, isSeen, kindIds, kindOf, kindWord, meta, moveInKind,
+  answerDuel, buildIndex, deriveDuels, duelDone, duelMid, filmId, guideDuel, insertCandidate, isSeen, kindIds, kindOf, kindWord, meta, moveInKind,
   nextCandidate, poolFor, rankNo, reorderKind, setMeta, startDuel, stars, type Duel, type Index,
 } from './ranking';
 import { recKey, scoreRecs, seeds, type Rec } from './recs';
 import type { Snapshot } from './storage/repository';
 import { DB_NAME, Repository } from './storage/repository';
-import { api, statusText, Syncer, type Profile, type TitleUpload } from './sync';
+import { api, statusText, Syncer, type ModelRec, type Profile, type TitleUpload } from './sync';
 import { compact, IMG, lookupTitle, tmdb } from './tmdb';
 import type { DuelRecord, Kind, Meta, PosterEntry, PosterMode, RankState, RecCacheEntry, Title, TmdbItem } from './types';
+export type { Duel };
 import { emptyState } from './types';
 
 const WEEK = 7 * 864e5;
@@ -322,14 +323,33 @@ export class AppStore {
       const c = nextCandidate(this.state, this.idx, this.skip, this.rkKind);
       d = c ? startDuel(this.state, this.idx, c.id, !!(this.meta(c.id).w || this.meta(c.id).r)) : null;
     }
+    if (d !== this.duel && d) this.requestGuide(d);
     this.duel = d;
     return d;
+  }
+
+  /** Ask the model where the candidate probably goes; a fresh duel then gallops from there (fewer picks). */
+  guidedDuels = 0;
+  private requestGuide(d: Duel): void {
+    const pid = this.syncer?.profileId;
+    if (!pid || d.pool.length < 6 || d.g || d.steps) return;
+    void api.predict(pid, [d.cand], d.pool).then((r) => {
+      const p = r?.ready ? r.predictions[0] : undefined;
+      const cur = this.duel;
+      if (!p || p.pool_position === undefined || !cur || cur.cand !== d.cand || cur.steps || cur.g || cur.pool.join() !== d.pool.join()) return;
+      this.duel = guideDuel(cur, p.pool_position);
+      this.guidedDuels++;
+      this.emitSoon();
+    });
   }
   private restartDuel(seen: boolean): void {
     if (!this.duel) return;
     this.duel = startDuel(this.state, this.idx, this.duel.cand, seen);
     if (!this.duel.pool.length) this.insertCand();
-    else this.emit();
+    else {
+      this.requestGuide(this.duel);
+      this.emit();
+    }
   }
   duelSeen(): void {
     this.restartDuel(true);
@@ -376,7 +396,10 @@ export class AppStore {
     this.skip.delete(id);
     this.duel = startDuel(this.state, this.idx, id, true);
     if (!this.duel.pool.length) this.insertCand();
-    else this.emit();
+    else {
+      this.requestGuide(this.duel);
+      this.emit();
+    }
   }
   setRkKind(k: Kind): void {
     this.rkKind = k;
@@ -643,6 +666,30 @@ export class AppStore {
   retryList(key: string): void {
     const L = this.lists.get(key);
     if (L && L.err && !L.items.length) this.lists.delete(key);
+  }
+
+  /** Recommendations from the backend's own preference model (null = not available: use TMDB's instead). */
+  private modelRecs = new Map<string, { at: number; items: ModelRec[] | null; busy: boolean }>();
+  modelRecState(kind: 'all' | Kind, from: number): { items: (Candidate & { id: string; why: string })[]; source: 'model' } | null {
+    const pid = this.syncer?.profileId;
+    if (!pid || this.profiles === null) return null;
+    const key = `${pid}|${kind}|${from}|${this.duelCount}|${Object.keys(this.state.m).length}`;
+    let e = this.modelRecs.get(key);
+    if (!e) {
+      e = { at: Date.now(), items: null, busy: true };
+      this.modelRecs.set(key, e);
+      const entry = e;
+      void api.recommendations(pid, kind, from).then((r) => {
+        entry.busy = false;
+        entry.items = r && r.ready && r.items.length ? r.items : null;
+        this.emitSoon();
+      });
+    }
+    if (e.busy || !e.items) return null;
+    const items = e.items
+      .map((x) => ({ id: x.id, t: x.title, y: x.year, k: x.kind, tm: x.tmdb_id ?? undefined, why: x.why }))
+      .filter((x) => !this.listMatch(x) && !(x.tm && this.hidden.has(x.k + ':' + x.tm)));
+    return items.length ? { items, source: 'model' } : null;
   }
 
   recState(kind: 'all' | Kind, from: number): { items: Rec[]; note: string } {

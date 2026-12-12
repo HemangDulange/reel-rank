@@ -36,7 +36,36 @@ export interface TitleUpload {
 
 type Fetch = typeof fetch;
 
+export interface ModelRec {
+  id: string;
+  title: string;
+  year: number | null;
+  kind: 'movie' | 'tv';
+  tmdb_id: number | null;
+  score: number;
+  because: string[];
+  reasons: string[];
+  why: string;
+}
+
 export const api = {
+  async predict(profileId: string, titleIds: string[], pool?: string[], f: Fetch = fetch): Promise<{ ready: boolean; predictions: { id: string; score: number | null; pool_position?: number }[] } | null> {
+    try {
+      const r = await f(`${API_BASE}/api/predict`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profile_id: profileId, title_ids: titleIds, pool }), signal: AbortSignal.timeout(8000) });
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null;
+    }
+  },
+  async recommendations(profileId: string, kind: string, fromYear: number, f: Fetch = fetch): Promise<{ ready: boolean; items: ModelRec[] } | null> {
+    try {
+      const qs = new URLSearchParams({ profile_id: profileId, kind, from_year: String(fromYear), limit: '48' });
+      const r = await f(`${API_BASE}/api/recommendations?${qs}`, { signal: AbortSignal.timeout(15000) });
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null;
+    }
+  },
   async health(f: Fetch = fetch): Promise<{ ok: boolean; tmdb: boolean } | null> {
     try {
       const r = await f(`${API_BASE}/api/health`, { signal: AbortSignal.timeout(4000) });

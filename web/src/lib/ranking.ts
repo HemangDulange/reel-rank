@@ -71,6 +71,8 @@ export interface Duel {
   hi: number;
   steps: number;
   seen: boolean;
+  /** Model-guided galloping (see model/insertion.py): probe the predicted spot, then step outwards 1, 2, 4, … */
+  g?: { phase: 'start' | 'up' | 'down'; s: number; step: number } | null;
 }
 
 /** The titles a candidate is compared with: same kind and, if it has stars, the same stars. */
@@ -86,15 +88,37 @@ export function startDuel(state: RankState, idx: Index, id: string, seen: boolea
   return { cand: id, pool, lo: 0, hi: pool.length, steps: 0, seen };
 }
 
-export const duelDone = (d: Duel): boolean => d.lo >= d.hi;
-export const duelMid = (d: Duel): number => (d.lo + d.hi) >> 1;
-/** Picks still needed in the worst case. */
-export const duelLeft = (d: Duel): number => Math.ceil(Math.log2(d.hi - d.lo + 1));
+export const duelDone = (d: Duel): boolean => !d.g && d.lo >= d.hi;
+/** Index in the pool of the title the candidate is compared with next. */
+export function duelMid(d: Duel): number {
+  if (d.g) return d.g.phase === 'start' ? d.g.s : d.g.phase === 'up' ? d.hi - d.g.step : d.lo + d.g.step - 1;
+  return (d.lo + d.hi) >> 1;
+}
+/** Picks still needed (worst case for binary search; a guess while galloping). */
+export const duelLeft = (d: Duel): number => (d.g ? 2 : Math.ceil(Math.log2(d.hi - d.lo + 1)));
 
-/** Record one answer: candWins = the candidate beat the title at the middle of the window. */
+/** Switch a fresh duel to galloping from a predicted position in its pool. */
+export function guideDuel(d: Duel, start: number): Duel {
+  if (!d.pool.length || d.steps) return d;
+  return { ...d, g: { phase: 'start', s: Math.min(Math.max(start, 0), d.pool.length - 1), step: 1 } };
+}
+
+/** Record one answer: candWins = the candidate beat the title it was just compared with. */
 export function answerDuel(d: Duel, candWins: boolean): Duel {
-  const mid = duelMid(d);
-  return candWins ? { ...d, hi: mid, steps: d.steps + 1 } : { ...d, lo: mid + 1, steps: d.steps + 1 };
+  const j = duelMid(d);
+  const steps = d.steps + 1;
+  if (!d.g) return candWins ? { ...d, hi: j, steps } : { ...d, lo: j + 1, steps };
+  let { lo, hi } = d;
+  let g: Duel['g'] = { ...d.g };
+  if (g.phase === 'start') {
+    if (candWins) { hi = j; g = { ...g, phase: 'up', step: 1 }; } else { lo = j + 1; g = { ...g, phase: 'down', step: 1 }; }
+  } else if (g.phase === 'up') {
+    if (candWins) { hi = j; g = { ...g, step: g.step * 2 }; } else { lo = j + 1; g = null; }
+  } else if (candWins) { hi = j; g = null; } else { lo = j + 1; g = { ...g, step: g.step * 2 }; }
+  // stop galloping when the next probe would leave the window; binary search finishes the job
+  if (g && g.phase === 'up' && hi - g.step < lo) g = null;
+  if (g && g.phase === 'down' && lo + g.step - 1 >= hi) g = null;
+  return { ...d, lo, hi, steps, g };
 }
 
 /** Index in `order` where the candidate goes once the duel is done. */

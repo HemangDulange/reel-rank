@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  answerDuel, buildIndex, duelDone, duelMid, filmId, insertCandidate, kindIds, moveInKind, placeIndex, rankByDuels,
+  answerDuel, buildIndex, duelDone, duelMid, filmId, guideDuel, insertCandidate, kindIds, moveInKind, placeIndex, rankByDuels,
   reorderKind, setMeta, slug, startDuel,
 } from './ranking';
 import type { RankState, Title } from './types';
@@ -126,5 +126,38 @@ describe('ids', () => {
     expect(filmId('The Godfather', 1972)).toBe('the-godfather-1972');
     expect(filmId('Panchayat', 2020, 'tv')).toBe('panchayat-2020-tv');
     expect(filmId('Mystery', null)).toBe('mystery-x');
+  });
+});
+
+describe('model-guided galloping duel', () => {
+  it('places exactly for a consistent chooser from any predicted start, honouring every answer', () => {
+    fc.assert(
+      fc.property(fc.uniqueArray(fc.integer({ min: 0, max: 1e6 }), { minLength: 2, maxLength: 60 }), fc.integer({ min: -5, max: 70 }), (vals, start) => {
+        const cand = vals[vals.length - 1];
+        const ranked = vals.slice(0, -1).sort((a, b) => b - a);
+        const ids = ranked.map((v) => 'r' + v);
+        let d = guideDuel({ cand: 'c', pool: ids, lo: 0, hi: ids.length, steps: 0, seen: true }, start);
+        const answers: [number, number][] = [];
+        while (!duelDone(d)) {
+          const other = ranked[duelMid(d)];
+          answers.push(cand > other ? [cand, other] : [other, cand]);
+          d = answerDuel(d, cand > other);
+        }
+        expect(d.lo).toBe(ranked.filter((v) => v > cand).length);
+        const err = Math.abs(Math.min(Math.max(start, 0), ids.length - 1) - d.lo);
+        expect(d.steps).toBeLessThanOrEqual(2 * Math.ceil(Math.log2(err + 1)) + 2);
+        const final = [...ranked.slice(0, d.lo), cand, ...ranked.slice(d.lo)];
+        for (const [w, l] of answers) expect(final.indexOf(w)).toBeLessThan(final.indexOf(l));
+      }),
+      { numRuns: 400 },
+    );
+  });
+  it('a perfect prediction costs two picks', () => {
+    const pool = Array.from({ length: 100 }, (_, i) => 'r' + i);
+    let d = guideDuel({ cand: 'c', pool, lo: 0, hi: 100, steps: 0, seen: true }, 50);
+    d = answerDuel(d, true); // beats r50
+    d = answerDuel(d, false); // loses to r49
+    expect(duelDone(d)).toBe(true);
+    expect([d.lo, d.steps]).toEqual([50, 2]);
   });
 });

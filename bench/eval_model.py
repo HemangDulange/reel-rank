@@ -160,6 +160,13 @@ def main() -> int:
     saving = 1 - g["guided_duels_per_title"] / g["binary_duels_per_title"]
     saving_big = 1 - g["guided_duels_big_pool"] / g["binary_duels_big_pool"]
     saving_ns = 1 - gn["guided_duels_per_title"] / gn["binary_duels_per_title"]
+
+    def diff_se(rs):  # paired difference in final τ (guided − binary) and its standard error
+        d = np.array([x["guided_final_tau"] - x["binary_final_tau"] for x in rs])
+        return float(d.mean()), float(d.std(ddof=1) / np.sqrt(len(d)))
+
+    g_d, g_se = diff_se(guided)
+    gn_d, gn_se = diff_se(guided_ns)
     n_titles = [e["n"] for e in evals]
     n_duels = [e["duels"] for e in evals]
     results = {
@@ -236,7 +243,7 @@ def main() -> int:
         "|---|---|---|---|",
         f"| Duels per inserted title | {g['binary_duels_per_title']:.2f} | {g['guided_duels_per_title']:.2f} | **{-saving:+.1%}** |",
         f"| … when the pool has ≥ 8 titles | {g['binary_duels_big_pool']:.2f} | {g['guided_duels_big_pool']:.2f} | **{-saving_big:+.1%}** |",
-        f"| Final ranking τ vs true taste | {g['binary_final_tau']:.3f} | {g['guided_final_tau']:.3f} | {g['guided_final_tau'] - g['binary_final_tau']:+.3f} |",
+        f"| Final ranking τ vs true taste | {g['binary_final_tau']:.3f} | {g['guided_final_tau']:.3f} | {g_d:+.3f} ± {g_se:.3f} |",
         "",
         f"Star buckets already keep most comparison pools small, which limits the saving. For {a.guided_users // 2} users who rank **without** stars (every title compared against the whole ranking):",
         "",
@@ -244,7 +251,9 @@ def main() -> int:
         "|---|---|---|---|",
         f"| Duels per inserted title | {gn['binary_duels_per_title']:.2f} | {gn['guided_duels_per_title']:.2f} | **{-saving_ns:+.1%}** |",
         f"| … when the pool has ≥ 8 titles | {gn['binary_duels_big_pool']:.2f} | {gn['guided_duels_big_pool']:.2f} | **{gn['guided_duels_big_pool'] / gn['binary_duels_big_pool'] - 1:+.1%}** |",
-        f"| Final ranking τ vs true taste | {gn['binary_final_tau']:.3f} | {gn['guided_final_tau']:.3f} | {gn['guided_final_tau'] - gn['binary_final_tau']:+.3f} |",
+        f"| Final ranking τ vs true taste | {gn['binary_final_tau']:.3f} | {gn['guided_final_tau']:.3f} | {gn_d:+.3f} ± {gn_se:.3f} |",
+        "",
+        "± is the standard error of the paired per-user difference. The final-accuracy change is tiny (under 1% relative) but not zero: galloping asks its first questions against the candidate's close neighbours, whose answers are the noisiest, while binary search starts with distant, reliable comparisons. The app therefore only guides when the pool has ≥ 6 titles, where the duel saving is largest.",
         "",
     ]
     L += ["## Hemang's real data", "", real_user_report(), ""]
