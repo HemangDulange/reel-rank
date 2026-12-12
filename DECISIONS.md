@@ -50,3 +50,18 @@ One line each: what was decided and why.
 - **Model fits are cached per profile, keyed on duel/rating/like/ranking counts and timestamps**: predictions are instant until the data changes.
 - **Recommendation candidates come from the catalogue**: they have full features without TMDB; the web filters out titles already on the list and falls back to TMDB recommendations when the model isn't available.
 - **torch from PyTorch's CPU wheel index**: PyPI's default Linux torch pulls GBs of CUDA packages; there is no GPU.
+
+## Phase 4
+- **DuckDB reads the gzipped TSVs directly and writes one zstd Parquet (15 MB)**: no intermediate CSVs; 10 s and 1.8 GB peak RSS for 10M episode rows, under the 4 GB budget.
+- **Episodes kept only if rated, numbered (season > 0) and belonging to a tvSeries/tvMiniSeries**: specials and unnumbered entries would break air order.
+- **Votes weight episodes by log(1 + votes), normalised to mean 1**: popular episodes count more, but a finale's vote spike can't dominate and a 3-vote outlier barely matters.
+- **Custom ruptures cost on prefix sums**: O(1) per segment so PELT over ~10k shows takes ~2.5 minutes on 2 cores.
+- **Penalty picked by modified BIC (Zhang & Siegmund) instead of plain BIC**: plain BIC flagged a shift in 6–11% of simulated steady shows; mBIC halves that with the same 9/10 validation hits. It is still a BIC criterion, as the brief asked.
+- **Minimum segment of 5 episodes**: shorter "eras" are blips; it lowered false alarms (3.3% → 2.7%) with no validation loss.
+- **Validation targets fixed from critical consensus before scoring; season-level consensus → the season's first episode**: honest benchmark; the Westworld miss is reported as a miss.
+- **Leaderboards only include shows with ≥ 50,000 total votes**: otherwise obscure shows with three raters fill the top.
+- **Changepoints for a single show are computed on request; leaderboards read the precomputed shows table**: always consistent with the current detector, and the expensive all-shows pass runs offline.
+- **Spawned (not forked) worker processes**: DuckDB keeps threads alive; forking a threaded process can deadlock.
+- **Deep dive charts are hand-written SVG, no chart library**: tiny bundle, v1's look, and the heatmap/line are simple.
+- **Leaderboard lives on its own route linked from Stats, not a fifth tab**: five tabs don't fit a 375 px phone header.
+- **Tests and e2e use generated IMDb-shaped data only**: IMDb files are never committed.

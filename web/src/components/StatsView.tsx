@@ -38,6 +38,12 @@ export function StatsView() {
           </div>
         </div>
         <div className="sbox">
+          <h3>TV shows over time</h3>
+          <p className="dim" style={{ marginTop: 8 }}>Which shows stayed great, which peaked highest and which fell off hardest, from IMDb's episode ratings.</p>
+          <p className="ttlink"><a className="btn" href="#leaderboard" id="lbLink">Open the TV leaderboard</a></p>
+          <p className="dim" style={{ marginTop: 8 }}>Every TV show's detail sheet has a Deep dive tab too.</p>
+        </div>
+        <div className="sbox">
           <h3>Your top five</h3>
           <ol className="top5" id="top5">
             {tf.length || tt.length ? (

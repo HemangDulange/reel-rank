@@ -42,6 +42,8 @@ class Settings:
         load_dotenv(ROOT / ".env", override=False)
         db = os.environ.get("DATABASE_URL") or f"sqlite:///{ROOT / 'data' / 'reelrank.db'}"
         s = cls(tmdb_api_key=os.environ.get("TMDB_API_KEY", "").strip(), database_url=db)
+        if os.environ.get("IMDB_DIR"):
+            s.imdb_dir = Path(os.environ["IMDB_DIR"])
         if os.environ.get("CORS_ORIGINS"):
             s.cors_origins = [o.strip() for o in os.environ["CORS_ORIGINS"].split(",") if o.strip()]
         return s

@@ -3,6 +3,7 @@ import { kindOf, starText } from '../lib/ranking';
 import { compact, IMG, tmdb } from '../lib/tmdb';
 import type { Title, TmdbItem } from '../lib/types';
 import { useStore } from '../lib/useStore';
+import { DeepDive } from './DeepDive';
 import { Poster } from './Poster';
 import { RateControl } from './Stars';
 
@@ -15,6 +16,7 @@ export function DetailSheet({ id, close, rankIt }: { id: string; close: () => vo
   const s = useStore();
   const f = s.byId(id);
   const [picker, setPicker] = useState(false);
+  const [tab, setTab] = useState<'details' | 'deep'>('details');
   const [note, setNote] = useState(f ? s.meta(id).n || '' : '');
   const noteTimer = useRef<ReturnType<typeof setTimeout>>();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -32,6 +34,18 @@ export function DetailSheet({ id, close, rankIt }: { id: string; close: () => vo
     <div className="modal" id="detail" onClick={(ev) => ev.target === ev.currentTarget && close()}>
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="dSheet">
         <button className="x" ref={closeRef} aria-label="Close" onClick={close}>✕</button>
+        {kindOf(f) === 'tv' && (
+          <div className="seg dtabs" role="tablist" aria-label="Show views">
+            <button role="tab" id="tabDetails" aria-selected={tab === 'details'} aria-pressed={tab === 'details'} onClick={() => setTab('details')}>Details</button>
+            <button role="tab" id="tabDeep" aria-selected={tab === 'deep'} aria-pressed={tab === 'deep'} onClick={() => setTab('deep')}>Deep dive</button>
+          </div>
+        )}
+        {tab === 'deep' && kindOf(f) === 'tv' ? (
+          <>
+            <h2 id="dTitle">{f.t}</h2>
+            <DeepDive tmdbId={e.tm ?? f.tm} />
+          </>
+        ) : (<>
         <div className="dgrid">
           <div>
             <Poster f={f} size="lg" />
@@ -67,6 +81,7 @@ export function DetailSheet({ id, close, rankIt }: { id: string; close: () => vo
           </div>
         </div>
         {picker && <Picker f={f} done={() => setPicker(false)} />}
+        </>)}
       </div>
     </div>
   );

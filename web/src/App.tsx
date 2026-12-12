@@ -3,6 +3,7 @@ import { AddDialog } from './components/AddDialog';
 import { DetailSheet } from './components/DetailSheet';
 import { DiscoverView } from './components/DiscoverView';
 import { FilmsView } from './components/FilmsView';
+import { LeaderboardView } from './components/LeaderboardView';
 import { RankingView } from './components/RankingView';
 import { StatsView } from './components/StatsView';
 import { ImportError, parseImportFile } from './lib/migrate';
@@ -118,7 +119,7 @@ export default function App() {
           <div className="bar">
             <nav className="tabs" aria-label="Views">
               {(['ranking', 'films', 'stats', 'discover'] as const).map((v) => (
-                <a key={v} href={'#' + v} id={'t-' + v} aria-current={view === v ? 'page' : undefined}>{v[0].toUpperCase() + v.slice(1)}</a>
+                <a key={v} href={'#' + v} id={'t-' + v} aria-current={view === v || (v === 'stats' && view === 'leaderboard') ? 'page' : undefined}>{v[0].toUpperCase() + v.slice(1)}</a>
               ))}
             </nav>
             <div className="acts">
@@ -152,6 +153,7 @@ export default function App() {
               {view === 'ranking' && <RankingView open={setOpenId} />}
               {view === 'films' && <FilmsView open={setOpenId} add={() => setAdding(true)} />}
               {view === 'stats' && <StatsView />}
+              {view === 'leaderboard' && <LeaderboardView />}
               {view === 'discover' && <DiscoverView open={setOpenId} confirm={(title, text, yes) => setConfirm({ title, text, yes, yesLabel: 'Add them' })} />}
             </>
           )}

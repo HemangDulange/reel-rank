@@ -77,3 +77,14 @@ def write_tsvs(dirpath: Path) -> None:
     ):
         with gzip.open(dirpath / name, "wt", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":  # python -m pipelines.tests.synth DIR  → synthetic episodes + shows for e2e tests
+    import sys
+
+    from pipelines.imdb.changepoints import run_all
+
+    d = Path(sys.argv[1])
+    write_episodes(d)
+    run_all(d / "episodes.parquet", d / "shows.parquet", workers=1)
+    print(f"synthetic IMDb fixture written to {d}")

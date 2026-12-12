@@ -4,6 +4,7 @@ import { defineConfig } from '@playwright/test';
 const executablePath = process.env.PW_CHROME || undefined;
 const PY = process.env.PYTHON || '.venv/bin/python';
 const DB = '/tmp/reelrank-e2e.db';
+const IMDB = '/tmp/reelrank-e2e-imdb';
 export default defineConfig({
   workers: 1, // the tests share one API database
   testDir: 'e2e',
@@ -12,9 +13,10 @@ export default defineConfig({
   webServer: [
     {
       // the real API: fresh SQLite file, no TMDB key (the web build uses the TMDB mock)
-      command: `rm -f ${DB} && cd .. && ${PY} -m uvicorn api.app.asgi:app --host 127.0.0.1 --port 8010`,
+      // synthetic IMDb-shaped data for the TV deep dive (never real IMDb data in tests)
+      command: `rm -f ${DB} && cd .. && ${PY} -m pipelines.tests.synth ${IMDB} && ${PY} -m uvicorn api.app.asgi:app --host 127.0.0.1 --port 8010`,
       url: 'http://127.0.0.1:8010/api/health',
-      env: { DATABASE_URL: 'sqlite:///' + DB, TMDB_API_KEY: '', CORS_ORIGINS: 'http://127.0.0.1:4173' },
+      env: { DATABASE_URL: 'sqlite:///' + DB, TMDB_API_KEY: '', CORS_ORIGINS: 'http://127.0.0.1:4173', IMDB_DIR: IMDB },
       reuseExistingServer: false,
       timeout: 60_000,
     },

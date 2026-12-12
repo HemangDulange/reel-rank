@@ -28,12 +28,12 @@
 - [x] Tests: gradient check, parameter recovery, insertion properties (Hypothesis), features, synthetic users, model API; TS galloping property test; e2e shows model picks via the real API
 
 ## Phase 4: IMDb TV deep-dive
-- [ ] Download + DuckDB → Parquet pipeline; bench/IMDB.md
-- [ ] PELT + BIC changepoints, consistency score
-- [ ] 10-show validation (docs/changepoint-validation.md)
-- [ ] TV endpoints + TMDB→IMDb mapping
-- [ ] Web deep-dive tab (heatmap, line chart, summary) + leaderboard
-- [ ] Tests on synthetic episodes
+- [x] `pipelines/imdb`: download (7-day cache) → DuckDB (3 GB cap) → `episodes.parquet` (886,501 rated episodes, 47,530 series) in ~11 s; `make imdb` runs everything (~3 min, 1.8 GB peak); bench/IMDB.md
+- [x] Changepoints for 9,967 shows (≥ 20 rated episodes): PELT (ruptures) on vote-weighted ratings, custom O(1) weighted cost, penalty chosen by modified BIC; segments, rise/drop shifts with effect sizes, consistency score; 2.7% false alarms on steady shows (plain BIC 6.0%)
+- [x] Validation: 9/10 hand-checked shifts found within ±3 episodes (docs/changepoint-validation.md, the miss explained)
+- [x] API: `/api/tv/{imdb_id}/episodes`, `/changepoints`, `/api/tv/leaderboard?metric=consistency|peak|decline`, `/api/tv/resolve?tmdb_id=` (TMDB external_ids via the proxy); clear 503 when the data isn't built
+- [x] Web: Deep dive tab on every TV show (summary sentence, season × episode heatmap with hover details, ratings line with era means and changepoint markers) and a TV leaderboard page (from Stats)
+- [x] Tests on synthetic episodes only: changepoint maths (+ Hypothesis invariants, false-alarm rate), DuckDB build on fake TSVs, downloader cache, every TV endpoint; e2e for leaderboard + deep dive
 
 ## Phase 5: Letterboxd import + taste match
 - [ ] ZIP/CSV import, fuzzy matcher, review screen, implied comparisons
@@ -49,6 +49,7 @@
 - [ ] CI green, final PROGRESS
 
 ## Notes for next session
+- Phase 4: `make imdb` needs ~300 MB of downloads into data/cache/imdb (gitignored). The API reads `IMDB_DIR` (default data/cache/imdb). The Pages demo must NOT include any of it (Phase 6).
 - Phase 3: re-run `make bench` after model changes (≈1 min). Hemang's own numbers appear in bench/MODEL.md once `data/me/reelrank-export.json` exists (export from the app).
 - The catalogue fixture is rebuilt with `TMDB_API_KEY=… python -m model.scripts.build_catalog` (overviews go to data/cache only).
 - `make install && make lint && make test && make e2e` runs everything (e2e starts the real API on :8010 and the web build on :4173). In sandboxes without Playwright's browser download set `PW_CHROME=/usr/bin/google-chrome`.
