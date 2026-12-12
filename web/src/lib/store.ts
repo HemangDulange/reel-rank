@@ -267,6 +267,11 @@ export class AppStore {
       );
   }
 
+  /** Resolves when every pending IndexedDB write has finished. */
+  flush(): Promise<void> {
+    return this.writing;
+  }
+
   undo(): void {
     const s = this.undoStack.pop();
     if (!s) return;

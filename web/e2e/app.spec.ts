@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 const LEGACY = 'file://' + fileURLToPath(new URL('../../legacy/index.html', import.meta.url));
 
+const flush = (page: Page) => page.evaluate(() => (window as unknown as { __rr: { flush(): Promise<void> } }).__rr.flush());
+
 async function fresh(page: Page) {
   await page.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
   await page.goto('/');
@@ -24,6 +26,7 @@ test('ranks films through duels, star buckets and undo', async ({ page }) => {
   // rate from the duel card: a 4-star film goes straight in (no other 4-star films yet)
   await page.locator('#duel .qs button').nth(3).click();
   await expect(page.locator('#list .item')).toHaveCount(2);
+  await flush(page);
   await page.reload();
   await expect(page.locator('#list .item')).toHaveCount(2); // persisted in IndexedDB
 });
@@ -86,6 +89,7 @@ test('imports a real export made by the v1 app', async ({ page, browser }) => {
   await page.click('#cfYes');
   await expect(page.locator('#list .item')).toHaveCount(2);
   await expect(page.locator('#figs')).toContainText('120titles'); // 120 - Sunrise + Panchayat
+  await flush(page);
   await page.reload();
   await expect(page.locator('#list .item').first()).toContainText('The Godfather');
 });
