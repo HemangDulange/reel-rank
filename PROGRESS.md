@@ -10,12 +10,12 @@
 - [x] Vitest: ranking (fast-check property tests), migration, storage, TMDB client, recommendations; Playwright e2e smoke (incl. a real v1 export imported into v2)
 
 ## Phase 2: Backend + TMDB proxy + sync
-- [ ] FastAPI + SQLModel tables (profiles, titles, duels, ratings, likes, rankings)
-- [ ] TMDB proxy: TTL cache, token bucket, retries, 503 without key, recorded fixtures
-- [ ] Local-first sync: per-record LWW with change log
-- [ ] Duel logging + derived duels from v1 rankings
-- [ ] Dockerfile, docker-compose, .env.example
-- [ ] API tests (endpoints, limiter, TTL, sync conflicts)
+- [x] FastAPI + SQLModel tables: profiles (local, profile picker), titles (TMDB id, kind, metadata cache), duels (every one kept, `derived` flag), ratings, likes, watched, rankings, sync records + change log, TMDB cache
+- [x] TMDB proxy `/api/tmdb/*`: path allowlist, SQLite cache with per-path TTLs, token bucket, retries with exponential backoff + Retry-After, stale-on-error, clean 503 without key; real recorded fixtures (`api/tests/fixtures/tmdb`)
+- [x] Local-first sync: IndexedDB outbox + stamps, `/api/sync` push/pull with per-record last-write-wins (ties → client id) and a change log cursor; fully offline capable
+- [x] Every duel answer logged (IndexedDB → sync → `duel` table); derived duels backfilled for v1/imported rankings (1, 2, 4, … places apart, O(n log n))
+- [x] `api/Dockerfile`, `web/Dockerfile` (nginx + /api proxy), `docker-compose.yml` (verified: web 200, /api proxied, 503 without key), `.env.example`
+- [x] Tests: 32 pytest (every endpoint, token bucket incl. property test, cache TTL/stale, retries, sync conflicts incl. convergence property test); 28 vitest (+ outbox, LWW apply, derived duels, syncer convergence/offline); 5 Playwright incl. two browsers syncing through the real API
 
 ## Phase 3: Preference model
 - [ ] Content features + cached MiniLM embeddings
@@ -48,7 +48,7 @@
 - [ ] CI green, final PROGRESS
 
 ## Notes for next session
-- Run everything with `make install && make test` (web) — Python targets activate once `api/requirements.txt` exists.
-- `make e2e` needs a Chromium; in sandboxes without Playwright's download, set `PW_CHROME=/usr/bin/google-chrome`.
-- The web app uses the mock TMDB adapter when `VITE_TMDB_MOCK=1` (default for `make dev` until the API exists). In Phase 2 point dev at the API via the Vite proxy (`/api` → `http://127.0.0.1:8000`).
-- Duel answers are made in `AppStore.duelPick()` (web/src/lib/store.ts); that is the place to emit duel log events in Phase 2.
+- `make install && make lint && make test && make e2e` runs everything (e2e starts the real API on :8010 and the web build on :4173). In sandboxes without Playwright's browser download set `PW_CHROME=/usr/bin/google-chrome`.
+- `make dev` runs the API (:8000) and Vite (:5173, `/api` proxied). Without a TMDB key the proxy answers 503 and the UI degrades (search/lists show friendly errors). `VITE_TMDB_MOCK=1` forces the mock adapter.
+- Training data for Phase 3: `duel` table (`derived` flag, `source`), `rating`, `like`, `ranking`, and `title.meta` (g, va, ov, pp) uploaded by the web app via `POST /api/titles`. The JSON export now carries duels under `reelrank-duels-v2`.
+- In TLS-intercepting sandboxes, build images with `--secret id=extra_ca,src=<ca bundle>` (optional secret in both Dockerfiles).
